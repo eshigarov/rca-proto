@@ -6,6 +6,7 @@ import KpeDay from "./KpeDay";
 import KpePeredel from "./KpePeredel";
 import KpeMonth from "./KpeMonth";
 import Reliability from "./Reliability";
+import { Pick, Registry, Actions, Effect } from "./Block3";
 import Chains from "./Chains";
 import Compare from "./Compare";
 import Classifier from "./Classifier";
@@ -203,7 +204,7 @@ export default function Console({ onOpenRca }: { onOpenRca: () => void }) {
               {g.group && <div className="c-group">{g.group}</div>}
               {g.items.map((it) => (
                 <button key={it.id} className={"c-item" + (route === it.id ? " on" : "")}
-                  onClick={() => { if (it.id.startsWith("rca-")) onOpenRca(); else setRoute(it.id); }}>
+                  onClick={() => { if (it.id === "rca-workspace") onOpenRca(); else setRoute(it.id); }}>
                   {it.num && <span className="mono" style={{ width: 26, display: "inline-block" }}>{it.num}</span>}
                   <span>{it.label}</span>
                 </button>
@@ -212,12 +213,12 @@ export default function Console({ onOpenRca }: { onOpenRca: () => void }) {
           ))}
           <div className="card pad" style={{ marginTop: 12 }}>
             <p className="mono">статус переноса</p>
-            <p className="small muted mt-1">Работает: Главная, 1.1–1.4, 2.1–2.5, контур RCA. Остальные 7 экранов — в очереди.</p>
+            <p className="small muted mt-1">Работает: Главная, 1.1–1.4, 2.1–2.5, 3.1/3.3/3.4/3.5, контур RCA. Остальные 3 экрана — в очереди.</p>
           </div>
         </aside>
 
         <main className="c-main">
-          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : route === "kpe-peredel" ? <KpePeredel /> : route === "kpe-month" ? <KpeMonth /> : route === "kpe-reliability" ? <Reliability /> : route === "an-chains" ? <Chains /> : route === "an-compare" ? <Compare /> : route === "an-classifier" ? <Classifier /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
+          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : route === "kpe-peredel" ? <KpePeredel /> : route === "kpe-month" ? <KpeMonth /> : route === "kpe-reliability" ? <Reliability /> : route === "rca-pick" ? <Pick onOpenRca={onOpenRca} /> : route === "rca-registry" ? <Registry onOpenRca={onOpenRca} /> : route === "rca-actions" ? <Actions /> : route === "rca-effect" ? <Effect /> : route === "an-chains" ? <Chains /> : route === "an-compare" ? <Compare /> : route === "an-classifier" ? <Classifier /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
         </main>
       </div>
     </div>
