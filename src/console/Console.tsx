@@ -8,6 +8,7 @@ import KpeMonth from "./KpeMonth";
 import Reliability from "./Reliability";
 import { Pick, Registry, Actions, Effect } from "./Block3";
 import Quality from "./Quality";
+import { Instruction, DRK, CTOIR } from "./Service";
 import LoadSettings from "./LoadSettings";
 import Chains from "./Chains";
 import Compare from "./Compare";
@@ -215,12 +216,12 @@ export default function Console({ onOpenRca }: { onOpenRca: () => void }) {
           ))}
           <div className="card pad" style={{ marginTop: 12 }}>
             <p className="mono">статус переноса</p>
-            <p className="small muted mt-1">Работает: Главная, 1.1–1.4, 2.1–2.5, 3.1/3.3/3.4/3.5, 4.1, 4.2, контур RCA. Осталось: Инструкция, ДРК, ЦТОиР.</p>
+            <p className="small muted mt-1">Вся консоль работает: Главная, Инструкция, ДРК, ЦТОиР, 1.1–1.4, 2.1–2.5, 3.1–3.5, 4.1–4.2.</p>
           </div>
         </aside>
 
         <main className="c-main">
-          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : route === "kpe-peredel" ? <KpePeredel /> : route === "kpe-month" ? <KpeMonth /> : route === "kpe-reliability" ? <Reliability /> : route === "rca-pick" ? <Pick onOpenRca={onOpenRca} /> : route === "rca-registry" ? <Registry onOpenRca={onOpenRca} /> : route === "rca-actions" ? <Actions /> : route === "rca-effect" ? <Effect /> : route === "data-quality" ? <Quality /> : route === "data-load" ? <LoadSettings /> : route === "an-chains" ? <Chains /> : route === "an-compare" ? <Compare /> : route === "an-classifier" ? <Classifier /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
+          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : route === "kpe-peredel" ? <KpePeredel /> : route === "kpe-month" ? <KpeMonth /> : route === "kpe-reliability" ? <Reliability /> : route === "rca-pick" ? <Pick onOpenRca={onOpenRca} /> : route === "rca-registry" ? <Registry onOpenRca={onOpenRca} /> : route === "rca-actions" ? <Actions /> : route === "rca-effect" ? <Effect /> : route === "data-quality" ? <Quality /> : route === "data-load" ? <LoadSettings /> : route === "instruction" ? <Instruction /> : route === "drk" ? <DRK go={setRoute} /> : route === "ctoir" ? <CTOIR go={setRoute} /> : route === "an-chains" ? <Chains /> : route === "an-compare" ? <Compare /> : route === "an-classifier" ? <Classifier /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
         </main>
       </div>
     </div>
