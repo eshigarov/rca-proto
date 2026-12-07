@@ -3,6 +3,8 @@ import plan from "./plan.json";
 import Summary from "./Summary";
 import Dynamics from "./Dynamics";
 import KpeDay from "./KpeDay";
+import KpePeredel from "./KpePeredel";
+import KpeMonth from "./KpeMonth";
 import Chains from "./Chains";
 import Compare from "./Compare";
 import Classifier from "./Classifier";
@@ -209,12 +211,12 @@ export default function Console({ onOpenRca }: { onOpenRca: () => void }) {
           ))}
           <div className="card pad" style={{ marginTop: 12 }}>
             <p className="mono">статус переноса</p>
-            <p className="small muted mt-1">Работает: Главная, 1.1, 2.1–2.5, контур RCA. Остальные 10 экранов — в очереди.</p>
+            <p className="small muted mt-1">Работает: Главная, 1.1–1.3, 2.1–2.5, контур RCA. Остальные 8 экранов — в очереди.</p>
           </div>
         </aside>
 
         <main className="c-main">
-          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : route === "an-chains" ? <Chains /> : route === "an-compare" ? <Compare /> : route === "an-classifier" ? <Classifier /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
+          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : route === "kpe-peredel" ? <KpePeredel /> : route === "kpe-month" ? <KpeMonth /> : route === "an-chains" ? <Chains /> : route === "an-compare" ? <Compare /> : route === "an-classifier" ? <Classifier /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
         </main>
       </div>
     </div>
