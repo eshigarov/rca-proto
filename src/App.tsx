@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CASES, EVENTS, assetById, assetLabel, assetTrail, eventById } from "./data";
 import type { RcaCase } from "./types";
 import { EventTab, StrategyTab, IshikawaTab, WhysTab, ActionsTab, ResultTab } from "./tabs";
+import Console from "./console/Console";
 
 const STORE = "cortex.rca.v1";
 const TABS = ["Событие", "Стратегия", "Исикава", "5 почему", "Мероприятия", "Результат"];
@@ -21,6 +22,7 @@ export default function App() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "work" | "done">("all");
   const [showNew, setShowNew] = useState(false);
+  const [view, setView] = useState<"console" | "rca">("console");
 
   useEffect(() => { localStorage.setItem(STORE, JSON.stringify(cases)); }, [cases]);
 
@@ -64,6 +66,8 @@ export default function App() {
     cur.actions.length > 0, cur.status === "Проведён",
   ] : [];
 
+  if (view === "console") return <Console onOpenRca={() => setView("rca")} />;
+
   return (
     <div className="app">
       <header className="top">
@@ -74,6 +78,7 @@ export default function App() {
         </div>
         <div className="flex-1" />
         <span className="pill demo">данные демонстрационные</span>
+        <button className="btn btn-ghost" onClick={() => setView("console")}>Консоль</button>
         <button className="btn btn-acid" onClick={() => setShowNew(true)}>+ Новый разбор</button>
       </header>
 
