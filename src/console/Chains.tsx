@@ -42,6 +42,7 @@ export default function Chains() {
           <p className="small muted">Какое первичное событие фактически остановило оборудование · 211 185 записей · 86 025 ч</p>
         </div>
         <span className="pill">схема ЦД v1.2 · допуск 10 мин</span>
+        <span className="pill">движок: chain-engine.mjs</span>
       </div>
 
       <div className="kpis">
