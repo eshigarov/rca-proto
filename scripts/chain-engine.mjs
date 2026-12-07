@@ -960,6 +960,78 @@ function chainDerived() {
 /** Строки ЦД под фильтрами панели и порогом уверенности (ниже порога → ручная проверка).
  *  v3.27 · С4-5 · кнопка «Убрать плановые ремонты»: без собственных плановых ремонтов и цепочек, начинающихся с планового ремонта. */
 
+
+var GLUE_GAP_SEC = 600;
+var GLUE_COPY = ['ag','zo','ma','me','eq','vd','tp','pr','dp','sp','sv','sh','br','ow','gr','nt','ndp','nag','npr','nzo'];
+var GLUE_KEY = ['ag','ma','me','eq','tp','vd','pr','dp'];
+function glueModel(raw) {
+  if (!raw.gp) return raw;
+  var n = raw.n, i, g, q;
+  /** Собрать модель из списка блоков [индекс записи-представителя, часы, окончание].
+   *  Поля классификации берутся от представителя (самой ранней записи). */
+  function pack(src, blocks) {
+    var k = blocks.length, m = { n: k, D: src.D, d0: src.d0, src: src.src, glued: true, rawN: n };
+    GLUE_COPY.forEach(function (f) { if (src[f]) m[f] = new Int32Array(k); });
+    m.h = new Float64Array(k); m.day = new Int32Array(k); m.gp = new Int32Array(k);
+    m.rep = new Int32Array(k);   // v3.3 · индекс записи-представителя в исходной (несклеенной) модели
+    if (src.ts) { m.ts = new Float64Array(k); m.te = new Float64Array(k); }
+    for (var p = 0; p < k; p++) {
+      var b = blocks[p], r = b[0];
+      GLUE_COPY.forEach(function (f) { if (m[f]) m[f][p] = src[f][r]; });
+      m.h[p] = b[1]; m.day[p] = src.day[r]; m.gp[p] = src.gp[r]; m.rep[p] = src.rep ? src.rep[r] : r;
+      if (src.ts) { m.ts[p] = src.ts[r]; m.te[p] = b[2]; }
+    }
+    return m;
+  }
+  /* --- проход 1: по «Идентификатору группы простоев» --- */
+  var repOf = new Map(), hSum = new Map(), teMax = new Map(), loose = [];
+  for (i = 0; i < n; i++) {
+    g = raw.gp[i];
+    if (!g) { loose.push(i); continue; }
+    hSum.set(g, (hSum.get(g) || 0) + raw.h[i]);
+    if (raw.ts) { var tm = teMax.get(g); if (tm == null || raw.te[i] > tm) teMax.set(g, raw.te[i]); }
+    var r = repOf.get(g);
+    if (r == null || (raw.ts ? raw.ts[i] < raw.ts[r] : raw.day[i] < raw.day[r])) repOf.set(g, i);
+  }
+  var reps = [];
+  repOf.forEach(function (r, key) { reps.push([r, hSum.get(key), raw.ts ? teMax.get(key) : 0]); });
+  loose.forEach(function (r) { reps.push([r, raw.h[r], raw.ts ? raw.te[r] : 0]); });
+  reps.sort(function (a, b) { return raw.day[a[0]] - raw.day[b[0]] || a[0] - b[0]; });
+  var m = pack(raw, reps);
+  m.gluedById = m.n; m.stitched = 0;
+
+  /* --- проход 2 (v3.2): дошивка по стыку времени поверх результата прохода 1 ---
+     Блоки сортируются по ключу совпадения (первое поле ключа — агрегат), затем по
+     времени начала; один линейный проход с накоплением в текущий открытый блок,
+     поэтому объединение транзитивно (A→B→C — одно событие). Наложение интервалов
+     считается стыком. Часы объединённого события — сумма часов входящих записей,
+     а не разность te − ts: в выгрузке встречаются перекрытия. Сложность O(n log n). */
+  if (m.ts && m.n > 1 && GLUE_GAP_SEC > 0) {           // v3.3 · допуск 0 = дошивка отключена (настройка 4.2.3)
+    var b1 = m, kn = GLUE_KEY.length, ord = new Array(b1.n);
+    for (i = 0; i < b1.n; i++) ord[i] = i;
+    ord.sort(function (a, b) {
+      for (var f = 0; f < kn; f++) { var d = b1[GLUE_KEY[f]][a] - b1[GLUE_KEY[f]][b]; if (d) return d; }
+      return b1.ts[a] - b1.ts[b] || a - b;
+    });
+    var sameKey = function (a, b) { for (var f = 0; f < kn; f++) if (b1[GLUE_KEY[f]][a] !== b1[GLUE_KEY[f]][b]) return false; return true; };
+    var blocks = [], cur = null;
+    for (q = 0; q < ord.length; q++) {
+      var j = ord[q];
+      if (cur && sameKey(cur[0], j) && b1.ts[j] - cur[2] <= GLUE_GAP_SEC) {
+        cur[1] += b1.h[j]; if (b1.te[j] > cur[2]) cur[2] = b1.te[j];
+      } else { cur = [j, b1.h[j], b1.te[j]]; blocks.push(cur); }
+    }
+    blocks.sort(function (a, b) { return b1.day[a[0]] - b1.day[b[0]] || a[0] - b[0]; });
+    m = pack(b1, blocks);
+    m.gluedById = b1.n; m.stitched = b1.n - m.n;
+  }
+  finishModel(m);
+  m.dayMax = raw.dayMax;
+  return m;
+}
+
+
+export function buildGlue(m){return glueModel(m);}
 export function computeChains(p,of,lv,kkd){
   MODELS={row:buildModel(p),glue:null};
   OFM=of?buildModel(of):null;
