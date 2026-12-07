@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import plan from "./plan.json";
 import Summary from "./Summary";
 import Dynamics from "./Dynamics";
+import KpeDay from "./KpeDay";
 
 type Route = keyof typeof plan;
 
@@ -205,12 +206,12 @@ export default function Console({ onOpenRca }: { onOpenRca: () => void }) {
           ))}
           <div className="card pad" style={{ marginTop: 12 }}>
             <p className="mono">статус переноса</p>
-            <p className="small muted mt-1">Работает: Главная, 2.1 Свод, 2.3 Динамика, контур RCA. Остальные 14 экранов — в очереди по блокам.</p>
+            <p className="small muted mt-1">Работает: Главная, 1.1 КПЭ по суткам, 2.1 Свод, 2.3 Динамика, контур RCA. Остальные 13 экранов — в очереди.</p>
           </div>
         </aside>
 
         <main className="c-main">
-          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
+          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
         </main>
       </div>
     </div>

@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/data.ts","./src/main.tsx","./src/tabs.tsx","./src/types.ts","./src/console/Console.tsx","./src/console/Dynamics.tsx","./src/console/Summary.tsx"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/data.ts","./src/main.tsx","./src/tabs.tsx","./src/types.ts","./src/console/Console.tsx","./src/console/Dynamics.tsx","./src/console/KpeDay.tsx","./src/console/Summary.tsx"],"version":"5.9.3"}
