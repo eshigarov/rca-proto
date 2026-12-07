@@ -5,6 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <title>RCA — разбор простоев</title>
+    <script>
+      // Если хешированный бандл не найден (кэшированный index после деплоя) —
+      // один раз перезагружаем страницу с cache-bust, чтобы получить свежий index.
+      (function () {
+        var KEY = "rca.boot.retry";
+        window.addEventListener("error", function (e) {
+          var t = e.target;
+          if (!t || t.tagName !== "SCRIPT") return;
+          try {
+            if (sessionStorage.getItem(KEY)) return;
+            sessionStorage.setItem(KEY, "1");
+          } catch (err) {}
+          var u = new URL(location.href);
+          u.searchParams.set("v", String(Date.now()));
+          location.replace(u.toString());
+        }, true);
+        window.addEventListener("load", function () {
+          setTimeout(function () { try { sessionStorage.removeItem(KEY); } catch (e) {} }, 4000);
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
