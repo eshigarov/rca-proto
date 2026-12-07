@@ -57,9 +57,10 @@ export default function App() {
   };
 
   const used = new Set(cases.map((c) => c.eventId));
+  const roots = cur ? cur.causes.filter((x) => x.root) : [];
   const progress = cur ? [
-    !!cur.description.trim(), !!cur.strategy.mode, cur.causes.some((x) => x.root),
-    cur.causes.filter((x) => x.root).every((r) => (cur.whys.find((w) => w.causeId === r.id)?.steps.filter((s) => s.trim()).length || 0) >= 2),
+    !!cur.description.trim(), !!cur.strategy.mode, roots.length > 0,
+    roots.length > 0 && roots.every((r) => (cur.whys.find((w) => w.causeId === r.id)?.steps.filter((s) => s.trim()).length || 0) >= 2),
     cur.actions.length > 0, cur.status === "Проведён",
   ] : [];
 
