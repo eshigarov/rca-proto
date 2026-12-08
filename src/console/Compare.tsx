@@ -55,7 +55,7 @@ export default function Compare() {
             <div className="grid grid-cols-4 gap-2 mt-3">
               <div><span className="mono">всего</span><div className="h3">{fmt(o.x.h)} ч</div></div>
               <div><span className="mono">внеплан</span><div className="h3">{fmt(o.x.uh)} ч</div></div>
-              <div><span className="mono">записей</span><div className="h3">{fmt(o.x.n)}</div></div>
+              <div><span className="mono">событий</span><div className="h3">{fmt(o.x.n)}</div></div>
               <div><span className="mono">средняя</span><div className="h3">{fmt(o.x.avg, 2)} ч</div></div>
             </div>
             <p className="mono mt-3 mb-1">топ причин</p>
@@ -89,7 +89,7 @@ export default function Compare() {
           <tbody>
             {metric("Простой всего", a.h, b.h, hd)}
             {metric("Внеплановый простой", a.uh, b.uh, uhd)}
-            {metric("Записей", a.n, b.n, nd, 0, "")}
+            {metric("Событий", a.n, b.n, nd, 0, "")}
             {metric("Средняя длительность", a.avg, b.avg, ad, 2)}
           </tbody>
         </table>
