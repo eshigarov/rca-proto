@@ -4,14 +4,20 @@ import type { RcaCase } from "./types";
 import { EventTab, StrategyTab, IshikawaTab, WhysTab, ActionsTab, ResultTab } from "./tabs";
 import Console from "./console/Console";
 
-const STORE = "cortex.rca.v1";
+const STORE = "cortex.rca.v2";
 const TABS = ["Событие", "Стратегия", "Исикава", "5 почему", "Мероприятия", "Результат"];
 
 function loadCases(): RcaCase[] {
   try {
     const raw = localStorage.getItem(STORE);
-    if (raw) return JSON.parse(raw) as RcaCase[];
+    if (raw) {
+      const arr = JSON.parse(raw) as RcaCase[];
+      if (Array.isArray(arr) && arr.length && arr.every((c) => c && EVENTS.some((e) => e.id === c.eventId))) {
+        return arr;
+      }
+    }
   } catch {}
+  try { localStorage.removeItem("cortex.rca.v1"); } catch {}
   return CASES;
 }
 
