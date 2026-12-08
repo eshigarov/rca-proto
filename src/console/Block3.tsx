@@ -80,28 +80,173 @@ export function Pick({ onOpenRca }: { onOpenRca: () => void }) {
   );
 }
 
+const isoWeekOf = (d: Date) => {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = (t.getUTCDay() + 6) % 7;
+  t.setUTCDate(t.getUTCDate() - day + 3);
+  const first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+  const fday = (first.getUTCDay() + 6) % 7;
+  first.setUTCDate(first.getUTCDate() - fday + 3);
+  return 1 + Math.round((t.getTime() - first.getTime()) / (7 * 86400000));
+};
+const weekStartOf = (y: number, w: number) => {
+  const jan4 = new Date(Date.UTC(y, 0, 4));
+  return new Date(jan4.getTime() - ((jan4.getUTCDay() + 6) % 7) * 86400000 + (w - 1) * 7 * 86400000);
+};
+const ZONES: ["all" | "kc" | "ksmd" | "en", string][] = [
+  ["all", "Все зоны"], ["kc", "ККД и конвейеры"], ["ksmd", "КСМД"], ["en", "Энергетики"],
+];
+const zoneOf = (ev: any) => {
+  const top = assetById(ev.assetId).path[0] || "";
+  if (/^ЦД|Тракт|Конвейер|СМ-19|СМ-20/i.test(top)) return "kc";
+  if (/Энерг/i.test(top)) return "en";
+  return "ksmd";
+};
+
+type RegRow = { c: any; ev: any; zone: string; week: number; done: boolean; h: number; overdue: number; actDone: number; actAll: number };
+
 export function Registry({ onOpenRca }: { onOpenRca: () => void }) {
-  const hours = statCases.reduce((s: number, c: any) => s + eventById(c.eventId).hours, 0);
-  const done = statCases.filter((c: any) => c.status === "Проведён").length;
+  const [zone, setZone] = useState<"all" | "kc" | "ksmd" | "en">("all");
+  const [week, setWeek] = useState<number | null>(null);
+  const [tab, setTab] = useState<"all" | "work" | "done">("all");
+  const [hidden, setHidden] = useState<string[]>([]);
+
+  const all: RegRow[] = useMemo(
+    () => cases.filter((c: any) => !hidden.includes(c.id)).map((c: any) => {
+      const ev = eventById(c.eventId);
+      const done = c.status === "Проведён" && !/Шаблон/i.test(c.src || "");
+      const acts = (c.actions || []) as any[];
+      const overdue = acts.filter((a) => !a.done && parseRu(a.due) && parseRu(a.due)! < TODAY).length;
+      const d0 = new Date(ev.start.replace(" ", "T") + ":00Z");
+      return { c, ev, zone: zoneOf(ev), week: isoWeekOf(d0), done, h: ev.hours, overdue, actDone: acts.filter((a) => a.done).length, actAll: acts.length };
+    }),
+    [hidden],
+  );
+
+  const curWeek = isoWeekOf(TODAY) - 1;                       // разбирается прошедшая неделя
+  const doneWeeks = all.filter((r) => r.done).map((r) => r.week);
+  const firstWeek = doneWeeks.length ? Math.min(...doneWeeks) : curWeek;
+  const elapsed = Math.max(0, curWeek - firstWeek);           // прошедшие учётные недели
+  const plan = elapsed * 3 * 2;   // 3 зоны × норма 2 разбора в неделю
+  const doneIn = (w: number, z?: string) => all.filter((r) => r.done && r.week === w && (!z || z === "all" || r.zone === z)).length;
+  const weeksRange = Array.from({ length: elapsed }, (_, i) => firstWeek + i);
+  const withNorm = weeksRange.filter((w) => doneIn(w) >= 6).length;
+  const doneTotal = all.filter((r) => r.done).length;
+  const inWork = all.filter((r) => !r.done).length;
+  let streak = 0;
+  for (let w = curWeek - 1; w >= firstWeek; w--) { if (doneIn(w) >= 6) break; streak++; }
+
+  const rows = ZONES.filter(([k]) => zone === "all" || k === zone);
+  const shown = all.filter((r) => (zone === "all" || r.zone === zone) && (week == null || r.week === week)
+    && (tab === "all" || (tab === "done" ? r.done : !r.done)))
+    .sort((a, b) => b.ev.start.localeCompare(a.ev.start));
+
+  const cell = (w: number, z: string) => {
+    const d = all.filter((r) => r.done && r.week === w && (z === "all" || r.zone === z)).length;
+    const inw = all.filter((r) => !r.done && r.week === w && (z === "all" || r.zone === z)).length;
+    const norm = z === "all" ? 6 : 2;
+    const future = w > curWeek;
+    const bg = future ? "#f7f6f3" : d >= norm ? "#dff0d8" : d > 0 ? "#fdf3d8" : "#fff";
+    return (
+      <td key={w} onClick={() => setWeek(week === w ? null : w)} title={w + " неделя"}
+        style={{ padding: "2px 3px", textAlign: "center", fontSize: 10, cursor: "pointer", background: bg,
+          outline: w === curWeek ? "1px solid var(--color-ink)" : undefined, outlineOffset: -1, color: future ? "#b6b2a8" : undefined }}>
+        {d > 0 ? <b>{d}</b> : future ? "" : <span style={{ color: "#cfcbc2" }}>0</span>}
+        {inw > 0 && <div style={{ fontSize: 9, color: "#8a8578" }}>+{inw}</div>}
+      </td>
+    );
+  };
+
   return (
     <div className="space-y-4">
-      <div>
-        <p className="mono">3.3 · разбор простоев</p>
-        <h1 className="h2 mt-1">Статистика и реестр RCA</h1>
-        <p className="small muted">Проведённые разборы и карточки · реестр</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="mono">3.3 · разбор простоев</p>
+          <h1 className="h2 mt-1">Статистика и реестр RCA</h1>
+          <p className="small muted">Ведомость нормы разборов: 2 проведения на зону в неделю, итог недели — 6</p>
+        </div>
+        <div className="flex gap-1">{ZONES.map(([k, l]) => (
+          <button key={k} className={"btn btn-xs " + (zone === k ? "btn-primary" : "btn-ghost")} onClick={() => { setZone(k); setWeek(null); }}>{l}</button>
+        ))}</div>
       </div>
+
       <div className="kpis">
-        <div className="kpi"><span className="mono">разборов</span><b>{statCases.length}</b><span className="small muted">без шаблонного кейса</span></div>
-        <div className="kpi"><span className="mono">проведено</span><b>{done}</b><span className="small muted">закрытых</span></div>
-        <div className="kpi"><span className="mono">в работе</span><b>{statCases.length - done}</b><span className="small muted">открытых</span></div>
-        <div className="kpi"><span className="mono">часы простоев</span><b>{fmt(hours, 1)} ч</b><span className="small muted">по разборам</span></div>
+        <div className="kpi"><span className="mono">недель с нормой</span><b>{withNorm} из {elapsed}</b><span className="small muted">учёт с недели {firstWeek} · норма 2 на зону</span></div>
+        <div className="kpi"><span className="mono">проведено разборов</span><b>{doneTotal}</b><span className="small muted">план прошедших недель {plan} · {plan ? Math.round((doneTotal / plan) * 100) : 0} %</span></div>
+        <div className="kpi"><span className="mono">в работе</span><b>{inWork}</b><span className="small muted">карточки без полного RCA</span></div>
+        <div className="kpi"><span className="mono">разбирается сейчас</span><b>{doneIn(curWeek)} из 6</b><span className="small muted">неделя {curWeek} · простои недели {curWeek} разбираются на {curWeek + 1}-й</span></div>
+        <div className="kpi"><span className="mono">недель подряд без нормы</span><b>{streak}</b><span className="small muted">до последней закрытой недели</span></div>
       </div>
+
       <div className="card pad">
-        <p className="mono mb-2">реестр разборов</p>
-        <div className="overflow-x-auto"><table className="t">
-          <thead><tr><th>ID</th><th>Актив</th><th>Начало простоя</th><th style={{ textAlign: "right" }}>Часы</th><th>Категория</th><th>Статус</th><th>Дата</th><th>Ответственный</th><th></th></tr></thead>
-          <tbody>{statCases.map((c: any) => (
-            <tr key={c.id}><td><b>{c.id}</b></td><td>{assetById(eventById(c.eventId).assetId).path.slice(-1)[0]}</td><td>{eventById(c.eventId).start}</td><td style={{ textAlign: "right" }}>{fmt(eventById(c.eventId).hours, 1)}</td><td>{c.category || c.description?.slice(0, 30)}</td><td><span className={c.status === "Проведён" ? "pill ok" : "pill warn"}>{c.status}</span></td><td>{c.date}</td><td>{c.resp || "—"}</td><td style={{ textAlign: "right" }}><button className="btn btn-xs btn-ghost" onClick={onOpenRca}>открыть</button></td></tr>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="mono">3.3.1 · разборы по неделям простоя · 2026</p>
+          <span className="small muted">клик по ячейке или номеру недели фильтрует реестр</span>
+        </div>
+        <div className="overflow-x-auto mt-2">
+          <table className="t" style={{ fontSize: 10 }}>
+            <thead><tr><th style={{ textAlign: "left", whiteSpace: "nowrap" }}>Зона · норма в неделю</th>
+              {Array.from({ length: 53 }, (_, i) => i + 1).map((w) => (
+                <th key={w} onClick={() => setWeek(week === w ? null : w)}
+                  style={{ padding: "2px 3px", textAlign: "center", cursor: "pointer", fontSize: 9,
+                    background: week === w ? "var(--color-ink)" : undefined, color: week === w ? "#fff" : undefined }}
+                  title={"с " + weekStartOf(2026, w).toISOString().slice(0, 10)}>{w}</th>
+              ))}
+              <th style={{ padding: "2px 4px", textAlign: "center", verticalAlign: "middle" }}>Итого</th></tr></thead>
+            <tbody>
+              {rows.map(([k, l]) => (
+                <tr key={k}>
+                  <td style={{ whiteSpace: "nowrap", fontSize: 11 }}>{l} · {k === "all" ? 6 : 2}</td>
+                  {Array.from({ length: 53 }, (_, i) => cell(i + 1, k))}
+                  <td style={{ textAlign: "center", verticalAlign: "middle", fontSize: 11, whiteSpace: "nowrap" }}><b>{all.filter((r) => r.done && (k === "all" || r.zone === k)).length}</b>
+                    {all.filter((r) => !r.done && (k === "all" || r.zone === k)).length > 0 && <span style={{ fontSize: 9, color: "#8a8578" }}> +{all.filter((r) => !r.done && (k === "all" || r.zone === k)).length}</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-wrap gap-3 mt-2 small muted">
+          <span><i style={{ display: "inline-block", width: 10, height: 10, background: "#dff0d8", border: "1px solid #c9dcc2" }} /> норма выполнена</span>
+          <span><i style={{ display: "inline-block", width: 10, height: 10, background: "#fdf3d8", border: "1px solid #ecdcae" }} /> меньше нормы</span>
+          <span><i style={{ display: "inline-block", width: 10, height: 10, background: "#fff", border: "1px solid #ddd" }} /> разборов нет</span>
+          <span><i style={{ display: "inline-block", width: 10, height: 10, border: "1px solid var(--color-ink)" }} /> разбирается сейчас</span>
+          <span>в ячейке: проведено, мелко — в работе</span>
+        </div>
+      </div>
+
+      <div className="card pad">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="mono">3.3.2 · реестр разборов</p>
+          <div className="flex items-center gap-1">
+            {([["all", "Все"], ["work", "В работе"], ["done", "Проведённые"]] as const).map(([k, l]) => (
+              <button key={k} className={"btn btn-xs " + (tab === k ? "btn-primary" : "btn-ghost")} onClick={() => setTab(k)}>{l}</button>
+            ))}
+            {week != null && <button className="btn btn-xs btn-ghost" onClick={() => setWeek(null)}>сбросить неделю {week}</button>}
+          </div>
+        </div>
+        <p className="small muted mt-1">{shown.length} разборов · проведено {shown.filter((r) => r.done).length} · в работе {shown.filter((r) => !r.done).length} · {fmt(shown.reduce((s, r) => s + r.h, 0), 0)} ч простоя</p>
+        <div className="overflow-x-auto mt-2"><table className="t">
+          <thead><tr><th>ID разбора</th><th>Цех</th><th>Агрегат</th><th>Начало простоя</th><th>Окончание</th><th style={{ textAlign: "right" }}>Длит., ч</th><th>Категория причины</th><th>Статус</th><th>Дата разбора</th><th>Ответственный</th><th>5 почему</th><th>Мероприятия</th><th /></tr></thead>
+          <tbody>{shown.map((r) => (
+            <tr key={r.c.id}>
+              <td><b>{r.c.id}</b></td>
+              <td>{assetById(r.ev.assetId).path[0]}</td>
+              <td>{assetById(r.ev.assetId).path.slice(-1)[0]}</td>
+              <td className="mono">{ru(r.ev.start.slice(0, 10))}</td>
+              <td className="mono">{ru(r.ev.end.slice(0, 10))}</td>
+              <td style={{ textAlign: "right" }}>{fmt(r.h, 1)}</td>
+              <td>{r.ev.cause}</td>
+              <td><span className={r.done ? "pill ok" : "pill warn"}>{r.done ? "Проведён" : "В работе"}</span></td>
+              <td className="mono">{r.c.date}</td>
+              <td>{r.c.resp || "—"}</td>
+              <td>{r.done ? "✓ проведено" : "нет"}</td>
+              <td>{r.actDone} / {r.actAll}{r.overdue > 0 && <div className="small muted">{r.overdue} просроч.</div>}</td>
+              <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                <button className="btn btn-xs btn-ghost" style={{ marginRight: 6 }} onClick={onOpenRca}>открыть</button>
+                <button className="btn btn-xs btn-ghost" onClick={() => setHidden((h) => [...h, r.c.id])}>удалить</button>
+              </td>
+            </tr>
           ))}</tbody>
         </table></div>
       </div>
