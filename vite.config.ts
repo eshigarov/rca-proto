@@ -6,6 +6,7 @@ export default defineConfig({
   base: "/rca-proto/",
   plugins: [react(), tailwindcss()],
   build: {
+    target: "es2017",
     rollupOptions: {
       output: {
         entryFileNames: "assets/app.js",

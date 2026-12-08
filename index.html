@@ -43,7 +43,7 @@
           if (document.getElementById("boot-splash")) {
             showError("Приложение не запустилось за 12 секунд. Возможно, браузер блокирует модули или сеть медленная.");
           }
-        }, 12000);
+        }, 9000);
       })();
     </script>
   </head>
@@ -58,5 +58,11 @@
       <style>@keyframes rca-spin{to{transform:rotate(360deg)}}</style>
     </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script nomodule>
+      document.getElementById("boot-splash").innerHTML =
+        '<div style="max-width:520px;text-align:center;font:14px/1.6 system-ui,sans-serif;color:#2a2a2c">' +
+        '<b>Браузер не поддерживает модули JavaScript</b><br>' +
+        '<span style="color:#6f6c66">Откройте консоль в актуальном Chrome, Edge или Safari.</span></div>';
+    </script>
   </body>
 </html>
