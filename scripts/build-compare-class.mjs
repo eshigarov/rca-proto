@@ -19,7 +19,7 @@ const nodes=new Map(), mly=new Map();
 const add=(id,parent,level,name,h,mn)=>{ if(!nodes.has(id)){nodes.set(id,{id,parent,level,name,h:0,n:0});mly.set(id,Array(months.length).fill(0));} const r=nodes.get(id);r.h+=h;r.n++;mly.get(id)[mn]+=h; };
 for(let i=0;i<g.n;i++){
   const mn=mi.get(new Date(m.d0.getTime()+g.day[i]*86400000).toISOString().slice(0,7));
-  const t='t'+g.tp[i], v='v'+g.vd[i], p='p'+g.pr[i], d='d'+g.dp[i];
+  const t='t'+g.tp[i], v=t+'.v'+g.vd[i], p=v+'.p'+g.pr[i], d=p+'.d'+g.dp[i];
   add(t,null,1,m.D.TIP[g.tp[i]-1],g.h[i],mn);
   add(v,t,2,m.D.VID[g.vd[i]-1],g.h[i],mn);
   add(p,v,3,m.D.PRI[g.pr[i]-1],g.h[i],mn);
