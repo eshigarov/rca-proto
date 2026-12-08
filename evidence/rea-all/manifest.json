@@ -1,0 +1,130 @@
+[
+ {
+  "pane": "p00",
+  "title": "Главная",
+  "evidence_id": "ev_b85326277dea309bf08cb9a3970049f39a6a3f3e8b53e553efc137a00f14ba3e",
+  "png_bytes": 149014,
+  "text_chars": 1760,
+  "errors": 1
+ },
+ {
+  "pane": "p5",
+  "title": "Выбор простоя · ККД и конвейеры",
+  "evidence_id": "ev_20913b04199f4bdcbbb72018826335533b62a9dc19fb2b4103cc35ed43d4db72",
+  "png_bytes": 205671,
+  "text_chars": 14285,
+  "errors": 1
+ },
+ {
+  "pane": "p12",
+  "title": "КПЭ по переделам",
+  "evidence_id": "ev_0e3b41c091463f96143200f1d0a0ff551f252c9eff9cfc3700eb2553849a9239",
+  "png_bytes": 160921,
+  "text_chars": 22452,
+  "errors": 1
+ },
+ {
+  "pane": "p1",
+  "title": "КПЭ по месяцам",
+  "evidence_id": "ev_a8442de86b17bcb584998d17340ba0c1c37c2bde448f751b919b5bb24225a8be",
+  "png_bytes": 174659,
+  "text_chars": 11320,
+  "errors": 1
+ },
+ {
+  "pane": "p4",
+  "title": "Показатели надёжности",
+  "evidence_id": "ev_6e1bf22c550539d7b32575c7f44da4cfafc3e1abc0bc7c5bdddb331ec25e3b13",
+  "png_bytes": 136565,
+  "text_chars": 14327,
+  "errors": 1
+ },
+ {
+  "pane": "p0",
+  "title": "Свод",
+  "evidence_id": "ev_a39d4d9bd2c0aae7ed8ee63db3f34a7513a37d15bdb04e3bf26b3d0f4e67470a",
+  "png_bytes": 140333,
+  "text_chars": 5894,
+  "errors": 1
+ },
+ {
+  "pane": "p2",
+  "title": "Динамика",
+  "evidence_id": "ev_ac0b7d26794cd79fe06fe65fc50e57e1a6a541913d2fea75be6817ac8654ccbc",
+  "png_bytes": 132685,
+  "text_chars": 23139,
+  "errors": 1
+ },
+ {
+  "pane": "p3",
+  "title": "Сравнение оборудования",
+  "evidence_id": "ev_499927d8e4c15aca4d743ea07851e11977130b3fb98e1fe0895de6251b7aa4e5",
+  "png_bytes": 133966,
+  "text_chars": 9013,
+  "errors": 1
+ },
+ {
+  "pane": "p6",
+  "title": "Классификатор",
+  "evidence_id": "ev_4abcf5a505738a389a12fcb52973d9f7abb14d96621ca2c0c100753e8bf687f2",
+  "png_bytes": 159832,
+  "text_chars": 2871,
+  "errors": 1
+ },
+ {
+  "pane": "p13",
+  "title": "Провести RCA",
+  "evidence_id": "ev_509b7c424fd67e562458441e5676420f3d5202e8057e27e30ade51fe1eb42216",
+  "png_bytes": 123684,
+  "text_chars": 1320,
+  "errors": 1
+ },
+ {
+  "pane": "p18",
+  "title": "Статистика и реестр RCA",
+  "evidence_id": "ev_3a44c1312050b04ae1a08a6508ce0494b2be8501aed6a593d0f6427d7203527a",
+  "png_bytes": 154982,
+  "text_chars": 4397,
+  "errors": 1
+ },
+ {
+  "pane": "p14",
+  "title": "Мероприятия",
+  "evidence_id": "ev_d27864dee1da0935057ff4cea82217cfabbc7c2a986033290502e1ad205a0a0c",
+  "png_bytes": 137024,
+  "text_chars": 3516,
+  "errors": 1
+ },
+ {
+  "pane": "p15",
+  "title": "Эффект мероприятий",
+  "evidence_id": "ev_4f11f939e7e6a19f9de7040fe98697f5ccb8881f2343f545b58165a62bb062c3",
+  "png_bytes": 150133,
+  "text_chars": 5566,
+  "errors": 1
+ },
+ {
+  "pane": "p7",
+  "title": "Качество классификации",
+  "evidence_id": "ev_ce83075e6711104855960ecd49160782caec00462d58775f768de5fa9a9d4c88",
+  "png_bytes": 149236,
+  "text_chars": 5446,
+  "errors": 1
+ },
+ {
+  "pane": "p9",
+  "title": "Загрузка и настройки",
+  "evidence_id": "ev_5aa6dd1cf5977d677a18aa5c0625444acd25126fa40868de74ee88f66c992df1",
+  "png_bytes": 167541,
+  "text_chars": 16108,
+  "errors": 1
+ },
+ {
+  "pane": "p17",
+  "title": "Регламент разбора простоев (Инструкция)",
+  "evidence_id": "— (захват Playwright, REA-сценарий таймаутил)",
+  "png_bytes": 293246,
+  "text_chars": 11327,
+  "errors": 0
+ }
+]

@@ -38,6 +38,9 @@ export default function Classifier() {
     walk(roots);
     return out;
   }, [expanded, roots]);
+  const expandTo = (depth: number) => {
+    setExpanded(new Set(nodes.filter((n) => n.level < depth && (kids.get(n.id) || []).length > 0).map((n) => n.id)));
+  };
   const node = byId.get(sel) || roots[0];
   const vals = monthly[node?.id] || [];
   const max = Math.max(...vals, 1);
@@ -53,7 +56,7 @@ export default function Classifier() {
           <h1 className="h2 mt-1">Дерево классификации простоев</h1>
           <p className="small muted">Тип → Вид → Причина → Детальная причина · {nodes.length} узлов · {fmt(total)} ч</p>
         </div>
-        <span className="pill">строк: {nodes.length}</span>
+        <span className="pill" title="видимых строк в дереве / всего узлов">строк: {fmt(visible.length)} из {fmt(nodes.length)}</span>
       </div>
 
       <div className="grid2" style={{ gridTemplateColumns: "1.35fr 1fr" }}>
@@ -62,14 +65,17 @@ export default function Classifier() {
             <div className="flex items-center justify-between">
               <p className="mono">дерево</p>
               <div className="flex gap-1">
-                <button className="btn btn-xs btn-ghost" onClick={() => setExpanded(new Set(visible.map((n) => n.id)))}>раскрыть всё</button>
+                {[2, 3, 4].map((d) => (
+                  <button key={d} className="btn btn-xs btn-ghost" onClick={() => expandTo(d)}>до L{d}</button>
+                ))}
+                <button className="btn btn-xs btn-ghost" onClick={() => setExpanded(new Set(nodes.filter((n) => (kids.get(n.id) || []).length > 0).map((n) => n.id)))}>всё</button>
                 <button className="btn btn-xs btn-ghost" onClick={() => setExpanded(new Set())}>свернуть</button>
               </div>
             </div>
           </div>
           <div style={{ maxHeight: 560, overflow: "auto" }} className="mt-2">
             <table className="t">
-              <thead><tr><th>Значение</th><th style={{ textAlign: "right" }}>Часы</th><th style={{ textAlign: "right" }}>Записей</th><th style={{ textAlign: "right" }}>Доля</th></tr></thead>
+              <thead><tr><th>Значение</th><th style={{ textAlign: "right" }}>Часы</th><th style={{ textAlign: "right" }}>Записей</th><th style={{ textAlign: "right" }}>Ср. длит., ч</th><th style={{ textAlign: "right" }}>Доля</th></tr></thead>
               <tbody>{visible.map((n) => {
                 const hasKids = (kids.get(n.id) || []).length > 0;
                 const isSel = n.id === sel;
@@ -84,6 +90,7 @@ export default function Classifier() {
                     </td>
                     <td style={{ textAlign: "right" }}>{fmt(n.h)}</td>
                     <td style={{ textAlign: "right" }}>{fmt(n.n)}</td>
+                    <td style={{ textAlign: "right" }}>{fmt(n.n ? n.h / n.n : 0, 2)}</td>
                     <td style={{ textAlign: "right" }}>{fmt((n.h / total) * 100, 1)} %</td>
                   </tr>
                 );
