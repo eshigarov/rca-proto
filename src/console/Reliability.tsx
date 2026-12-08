@@ -36,7 +36,7 @@ export default function Reliability() {
           <div className="space-y-1.5">
             {mtbf.map((x) => (
               <div key={x.id}>
-                <div className="flex justify-between gap-3 small"><span>{x.name}</span><b>{fmt(x.mtbf, 1)}</b></div>
+                <div className="flex justify-between gap-3 small"><span>{x.name}</span><b>{fmt(x.mtbf, 0)}</b></div>
                 <div style={{ height: 3, background: "#e8e4db", marginTop: 2 }}><div style={{ width: (x.mtbf / maxB) * 100 + "%", height: "100%", background: "var(--color-ink)" }} /></div>
               </div>
             ))}
@@ -60,7 +60,7 @@ export default function Reliability() {
         <table className="t">
           <thead><tr><th>Агрегат</th><th style={{ textAlign: "right" }}>Отказов</th><th style={{ textAlign: "right" }}>Часы отказов</th><th style={{ textAlign: "right" }}>Наработка, ч</th><th style={{ textAlign: "right" }}>MTBF, ч</th><th style={{ textAlign: "right" }}>MTTR, ч</th><th style={{ textAlign: "right" }}>Частота</th></tr></thead>
           <tbody>{(data.aggs as any[]).map((x) => (
-            <tr key={x.id}><td>{x.name}</td><td style={{ textAlign: "right" }}>{fmt(x.fail)}</td><td style={{ textAlign: "right" }}>{fmt(x.failH)}</td><td style={{ textAlign: "right" }}>{fmt(x.work)}</td><td style={{ textAlign: "right" }}>{x.mtbf == null ? "—" : fmt(x.mtbf, 1)}</td><td style={{ textAlign: "right" }}>{x.mttr == null ? "—" : fmt(x.mttr, 2)}</td><td style={{ textAlign: "right" }}>{x.rate == null ? "—" : fmt(x.rate, 1)}</td></tr>
+            <tr key={x.id}><td>{x.name}</td><td style={{ textAlign: "right" }}>{fmt(x.fail)}</td><td style={{ textAlign: "right" }}>{fmt(x.failH)}</td><td style={{ textAlign: "right" }}>{fmt(x.work)}</td><td style={{ textAlign: "right" }}>{x.mtbf == null ? "—" : fmt(x.mtbf, 0)}</td><td style={{ textAlign: "right" }}>{x.mttr == null ? "—" : fmt(x.mttr, 2)}</td><td style={{ textAlign: "right" }}>{x.rate == null ? "—" : fmt(x.rate, 1)}</td></tr>
           ))}</tbody>
         </table>
       </div>

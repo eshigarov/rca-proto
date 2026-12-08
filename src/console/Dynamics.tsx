@@ -17,7 +17,7 @@ export default function Dynamics() {
         <div>
           <p className="mono">2.3 · динамика · 638 суток</p>
           <h1 className="h2 mt-1">Плановые и внеплановые простои</h1>
-          <p className="small muted">Помесячная динамика и соотношение за период 01.01.2025 — 30.09.2026</p>
+          <p className="small muted">Помесячная динамика без внутренних подразделений · 01.01.2025 — 30.09.2026</p>
         </div>
         <div className="flex gap-1">
           <button className={"btn btn-xs " + (mode === "hours" ? "btn-primary" : "btn-ghost")} onClick={() => setMode("hours")}>Часы</button>
@@ -26,7 +26,7 @@ export default function Dynamics() {
       </div>
 
       <div className="kpis">
-        <div className="kpi"><span className="mono">всего</span><b>{fmt(data.totalH)} ч</b><span className="small muted">{fmt(totalN)} записей</span></div>
+        <div className="kpi"><span className="mono">всего</span><b>{fmt(data.totalH)} ч</b><span className="small muted">{fmt(totalN)} событий · без внутренних</span></div>
         <div className="kpi"><span className="mono">плановые</span><b>{fmt(data.plannedH)} ч</b><span className="small muted">{Math.round((data.plannedH / data.totalH) * 100)} % · {fmt(data.plannedN)} записей</span></div>
         <div className="kpi"><span className="mono">внеплановые</span><b>{fmt(data.unplannedH)} ч</b><span className="small muted">{Math.round((data.unplannedH / data.totalH) * 100)} % · {fmt(data.unplannedN)} записей</span></div>
         <div className="kpi"><span className="mono">средняя длительность</span><b>{num(data.totalH / totalN, 2)} ч</b><span className="small muted">на запись</span></div>

@@ -63,8 +63,8 @@ export function Pick({ onOpenRca }: { onOpenRca: () => void }) {
 }
 
 export function Registry({ onOpenRca }: { onOpenRca: () => void }) {
-  const hours = cases.reduce((s, c: any) => s + eventById(c.eventId).hours, 0);
-  const done = cases.filter((c) => c.status === "Проведён").length;
+  const hours = statCases.reduce((s: number, c: any) => s + eventById(c.eventId).hours, 0);
+  const done = statCases.filter((c: any) => c.status === "Проведён").length;
   return (
     <div className="space-y-4">
       <div>
@@ -73,16 +73,16 @@ export function Registry({ onOpenRca }: { onOpenRca: () => void }) {
         <p className="small muted">Проведённые разборы и карточки · реестр</p>
       </div>
       <div className="kpis">
-        <div className="kpi"><span className="mono">разборов</span><b>{cases.length}</b><span className="small muted">всего в реестре</span></div>
+        <div className="kpi"><span className="mono">разборов</span><b>{statCases.length}</b><span className="small muted">без шаблонного кейса</span></div>
         <div className="kpi"><span className="mono">проведено</span><b>{done}</b><span className="small muted">закрытых</span></div>
-        <div className="kpi"><span className="mono">в работе</span><b>{cases.length - done}</b><span className="small muted">открытых</span></div>
+        <div className="kpi"><span className="mono">в работе</span><b>{statCases.length - done}</b><span className="small muted">открытых</span></div>
         <div className="kpi"><span className="mono">часы простоев</span><b>{fmt(hours, 1)} ч</b><span className="small muted">по разборам</span></div>
       </div>
       <div className="card pad">
         <p className="mono mb-2">реестр разборов</p>
         <div className="overflow-x-auto"><table className="t">
           <thead><tr><th>ID</th><th>Актив</th><th>Начало простоя</th><th style={{ textAlign: "right" }}>Часы</th><th>Категория</th><th>Статус</th><th>Дата</th><th>Ответственный</th><th></th></tr></thead>
-          <tbody>{cases.map((c: any) => (
+          <tbody>{statCases.map((c: any) => (
             <tr key={c.id}><td><b>{c.id}</b></td><td>{assetById(eventById(c.eventId).assetId).path.slice(-1)[0]}</td><td>{eventById(c.eventId).start}</td><td style={{ textAlign: "right" }}>{fmt(eventById(c.eventId).hours, 1)}</td><td>{c.category || c.description?.slice(0, 30)}</td><td><span className={c.status === "Проведён" ? "pill ok" : "pill warn"}>{c.status}</span></td><td>{c.date}</td><td>{c.resp || "—"}</td><td style={{ textAlign: "right" }}><button className="btn btn-xs btn-ghost" onClick={onOpenRca}>открыть</button></td></tr>
           ))}</tbody>
         </table></div>
