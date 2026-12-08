@@ -7,6 +7,9 @@ const mttr = [...aggs].filter((x) => x.mttr != null).sort((a, b) => b.mttr - a.m
 const maxB = Math.max(...mtbf.map((x) => x.mtbf), 1);
 const maxT = Math.max(...mttr.map((x) => x.mttr), 1);
 
+const TCAL_DAYS = 638;
+const FAIL_TARGET = Math.round((1953.6 + 3003.1) * TCAL_DAYS / 365);
+
 export default function Reliability() {
   return (
     <div className="space-y-4">
@@ -24,7 +27,7 @@ export default function Reliability() {
       </div>
 
       <div className="kpis">
-        <div className="kpi"><span className="mono">часы отказов</span><b>{fmt(k.failH)} ч</b><span className="small muted">{fmt(k.failShare, 1)} % КФВ</span></div>
+        <div className="kpi"><span className="mono">часы отказов</span><b>{fmt(k.failH)} ч</b><span className="small muted">{fmt(k.failShare, 1)} % КФВ · цель {fmt(FAIL_TARGET)} ч — хуже на {fmt(Math.round(k.failH - FAIL_TARGET))} ч ({Math.round((k.failH / FAIL_TARGET - 1) * 100)} %)</span></div>
         <div className="kpi"><span className="mono">наработка</span><b>{fmt(k.work)} ч</b><span className="small muted">КФВ минус все простои</span></div>
         <div className="kpi"><span className="mono">частота отказов</span><b>{fmt(k.rate, 2)}</b><span className="small muted">на 1000 ч наработки</span></div>
         <div className="kpi"><span className="mono">календарный фонд</span><b>{fmt(k.cal)} ч</b><span className="small muted">36 единиц × 638 сут × 24</span></div>

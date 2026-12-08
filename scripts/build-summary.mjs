@@ -35,7 +35,7 @@ const top = (map, k = 12) => [...map.entries()].sort((a, b) => b[1] - a[1]).slic
 const r1 = (v) => +v.toFixed(1);
 const out = {
   total: r1(total), planned: r1(planned), unplanned: r1(unplanned),
-  days: days.size,
+  days: days.size, events: n, perDay: +(total / days.size).toFixed(1),
   months: [...months.values()].sort((a, b) => a.ym.localeCompare(b.ym)).map((x) => ({ ym: x.ym, planned: r1(x.planned), unplanned: r1(x.unplanned) })),
   topAgg: top(agg), zones: top(zones), types: top(types), topCauses: top(causes),
 };

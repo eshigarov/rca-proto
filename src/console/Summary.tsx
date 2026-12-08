@@ -18,7 +18,7 @@ export default function Summary() {
       </div>
 
       <div className="kpis">
-        <div className="kpi"><span className="mono">собственный простой</span><b>{fmt(data.total)} ч</b><span className="small muted">за 638 суток</span></div>
+        <div className="kpi"><span className="mono">собственный простой</span><b>{fmt(data.total)} ч</b><span className="small muted">{fmt(data.events)} событий · {String(data.perDay).replace(".", ",")} ч/сут</span></div>
         <div className="kpi"><span className="mono">внеплановые</span><b>{fmt(data.unplanned)} ч</b><span className="small muted">{pct(data.unplanned, data.total)} % · {Math.round(data.unplanned / 638)} ч/сут</span></div>
         <div className="kpi"><span className="mono">плановые</span><b>{fmt(data.planned)} ч</b><span className="small muted">{pct(data.planned, data.total)} %</span></div>
         <div className="kpi"><span className="mono">агрегатов в расчёте</span><b>36</b><span className="small muted">линии, тракты, конвейеры</span></div>
