@@ -1,7 +1,7 @@
 import data from "../data/summary.json";
 
 const fmt = (n: number) => n.toLocaleString("ru-RU");
-const pct = (n: number, d: number) => Math.round((n / d) * 100);
+const pct = (n: number, d: number) => (Math.round((n / d) * 1000) / 10).toFixed(1).replace(".", ",");
 
 export default function Summary() {
   const maxMonth = Math.max(...data.months.map((m) => m.planned + m.unplanned));
@@ -12,13 +12,13 @@ export default function Summary() {
         <div>
           <p className="mono">2.1 · свод · 638 суток</p>
           <h1 className="h2 mt-1">Куда уходит время простоя</h1>
-          <p className="small muted">Все записи СПЭП за период 01.01.2025 — 30.09.2026</p>
+          <p className="small muted">Собственный простой · без внутренних подразделений (32 522 ч учтены в КИО) · 01.01.2025 — 30.09.2026</p>
         </div>
         <span className="pill">{fmt(data.total)} ч</span>
       </div>
 
       <div className="kpis">
-        <div className="kpi"><span className="mono">всего простоя</span><b>{fmt(data.total)} ч</b><span className="small muted">за 638 суток</span></div>
+        <div className="kpi"><span className="mono">собственный простой</span><b>{fmt(data.total)} ч</b><span className="small muted">за 638 суток</span></div>
         <div className="kpi"><span className="mono">внеплановые</span><b>{fmt(data.unplanned)} ч</b><span className="small muted">{pct(data.unplanned, data.total)} % · {Math.round(data.unplanned / 638)} ч/сут</span></div>
         <div className="kpi"><span className="mono">плановые</span><b>{fmt(data.planned)} ч</b><span className="small muted">{pct(data.planned, data.total)} %</span></div>
         <div className="kpi"><span className="mono">агрегатов в расчёте</span><b>36</b><span className="small muted">линии, тракты, конвейеры</span></div>
