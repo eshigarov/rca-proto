@@ -6,6 +6,10 @@ import type { RcaCase } from "../types";
 const fmt = (n: number, d = 0) => n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
 const ru = (iso: string) => iso.split("-").reverse().join(".");
 const cases = CASES as unknown as RcaCase[];
+const statCases = cases.filter((c: any) => !/Шаблон/i.test(c.src || ""));
+const TODAY = new Date("2026-12-08T00:00:00Z");
+const parseRu = (s: string) => { const [d, m, y] = (s || "").split(".").map(Number); return d && m && y ? new Date(Date.UTC(y, m - 1, d)) : null; };
+const statusOf = (a: any) => a.done ? "Выполнено" : (parseRu(a.due) && parseRu(a.due)! < TODAY ? "Просрочено" : "В работе");
 
 export function Pick({ onOpenRca }: { onOpenRca: () => void }) {
   const [i, setI] = useState(0);
@@ -88,7 +92,7 @@ export function Registry({ onOpenRca }: { onOpenRca: () => void }) {
 }
 
 type Act = { id: string; title: string; owner: string; due: string; status: string; effect: number; caseId: string };
-const acts: Act[] = cases.flatMap((c: any) => (c.actions || []).map((a: any) => ({ ...a, caseId: c.id })));
+const acts: Act[] = statCases.flatMap((c: any) => (c.actions || []).map((a: any) => ({ ...a, caseId: c.id, status: statusOf(a) })));
 
 export function Actions() {
   const done = acts.filter((a) => a.status === "Выполнено").length;
@@ -139,7 +143,7 @@ export function Actions() {
 }
 
 export function Effect() {
-  const rows = cases.map((c: any) => ({ id: c.id, agg: assetById(eventById(c.eventId).assetId).path.slice(-1)[0], effect: (c.actions || []).reduce((s: number, a: any) => s + (+a.effect || 0), 0), n: (c.actions || []).length, done: (c.actions || []).filter((a: any) => a.status === "Выполнено").length }));
+  const rows = statCases.map((c: any) => ({ id: c.id, agg: assetById(eventById(c.eventId).assetId).path.slice(-1)[0], effect: (c.actions || []).reduce((s: number, a: any) => s + (+a.effect || 0), 0), n: (c.actions || []).length, done: (c.actions || []).filter((a: any) => a.status === "Выполнено").length }));
   const total = rows.reduce((s, r) => s + r.effect, 0);
   return (
     <div className="space-y-4">
