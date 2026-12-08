@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  base: "/rca-proto/v2424/",
+  base: "/rca-proto/v2425/",
   plugins: [react(), tailwindcss()],
   define: { "process.env.NODE_ENV": '"production"' },
   build: {

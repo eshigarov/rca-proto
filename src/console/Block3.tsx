@@ -1,3 +1,4 @@
+import s31 from "../data/s31.json";
 import { useMemo, useState } from "react";
 import weeks from "../data/downtime.json";
 import { CASES, EVENTS, assetById, eventById } from "../data";
@@ -12,52 +13,69 @@ const parseRu = (s: string) => { const [d, m, y] = (s || "").split(".").map(Numb
 const statusOf = (a: any) => a.done ? "Выполнено" : (parseRu(a.due) && parseRu(a.due)! < TODAY ? "Просрочено" : "В работе");
 
 export function Pick({ onOpenRca }: { onOpenRca: () => void }) {
-  const [i, setI] = useState(0);
-  const w = (weeks as any[])[i];
+  const zones = (s31 as any).zones;
+  const [zone, setZone] = useState<"kc" | "ksmd" | "en">("kc");
+  const z = zones[zone];
+  const weeks = z.blocks[0].weeks as any[];
+  const [wi, setWi] = useState(() => Math.max(0, weeks.findIndex((w) => w.w0 === 628)));
+  const w = weeks[Math.min(wi, weeks.length - 1)];
   return (
     <div className="space-y-4">
-      <div>
-        <p className="mono">3.1 · разбор простоев</p>
-        <h1 className="h2 mt-1">Выбор простоя</h1>
-        <p className="small muted">ТОП простоев недели · данные по 30.09.2026</p>
-      </div>
-      <div className="card pad flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button className="btn btn-xs btn-ghost" onClick={() => setI(Math.min((weeks as any[]).length - 1, i + 1))}>←</button>
-          <div><p className="mono">неделя</p><b>{ru(w.week)}</b></div>
-          <button className="btn btn-xs btn-ghost" onClick={() => setI(Math.max(0, i - 1))}>→</button>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="mono">3.1 · разбор простоев</p>
+          <h1 className="h2 mt-1">Выбор простоя</h1>
+          <p className="small muted">ТОП простоев недели · технические неплановые · по склеенной модели</p>
         </div>
-        <div className="flex gap-2"><span className="pill">{fmt(w.h, 1)} ч</span><span className="pill">{fmt(w.n)} событий</span></div>
-      </div>
-
-      <div className="card pad">
-        <p className="mono mb-2">ТОП-5 простоев недели</p>
-        <div className="space-y-2">
-          {w.events.map((e: any, k: number) => (
-            <div key={e.id} className="flex flex-wrap items-center justify-between gap-3" style={{ borderBottom: "1px solid #eeeae2", paddingBottom: 8 }}>
-              <div className="flex items-start gap-3">
-                <span className="mono" style={{ width: 18 }}>{k + 1}</span>
-                <div><div className="small"><b>{e.agg}</b></div><div className="small muted">{e.cause} · {ru(e.d)}</div></div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="pill" style={{ fontSize: 10 }}>{e.zone}</span>
-                <b className="small" style={{ width: 60, textAlign: "right" }}>{fmt(e.h, 1)} ч</b>
-                <button className="btn btn-xs btn-ghost" onClick={onOpenRca}>в разбор</button>
-              </div>
-            </div>
+        <div className="flex gap-1">
+          {([["kc", "ККД и конвейеры"], ["ksmd", "КСМД"], ["en", "Энергетики"]] as const).map(([k, l]) => (
+            <button key={k} className={"btn btn-xs " + (zone === k ? "btn-primary" : "btn-ghost")} onClick={() => setZone(k)}>{l}</button>
           ))}
         </div>
       </div>
 
-      <div className="card pad">
-        <p className="mono mb-2">недели · последние 12</p>
-        <div className="overflow-x-auto"><table className="t">
-          <thead><tr><th>Неделя</th><th style={{ textAlign: "right" }}>Часы</th><th style={{ textAlign: "right" }}>Событий</th><th></th></tr></thead>
-          <tbody>{(weeks as any[]).slice(0, 12).map((x, k) => (
-            <tr key={x.week} style={{ background: k === i ? "#fff4ee" : undefined }}><td>{ru(x.week)}</td><td style={{ textAlign: "right" }}>{fmt(x.h, 1)}</td><td style={{ textAlign: "right" }}>{fmt(x.n)}</td><td style={{ textAlign: "right" }}><button className="btn btn-xs btn-ghost" onClick={() => setI(k)}>открыть</button></td></tr>
-          ))}</tbody>
-        </table></div>
+      <div className="card pad flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button className="btn btn-xs btn-ghost" onClick={() => setWi(Math.max(0, wi - 1))}>←</button>
+          <div><p className="mono">неделя</p><b>{w.label}</b></div>
+          <button className="btn btn-xs btn-ghost" onClick={() => setWi(Math.min(weeks.length - 1, wi + 1))}>→</button>
+        </div>
+        <span className="pill">неделя {wi + 1} из {weeks.length}</span>
       </div>
+
+      {z.blocks.map((b: any) => {
+        const bw = b.weeks.find((x: any) => x.w0 === w.w0) || b.weeks[0];
+        return (
+          <div className="card pad" key={b.id}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div><b>{b.name}</b> <span className="small muted">· {b.note}</span></div>
+              <div className="small"><b>{fmt(bw.totalH, 1)} ч</b> · {fmt(bw.totalN)} событий · ТОП-5 = {bw.topShare} % часов блока</div>
+            </div>
+            <div className="overflow-x-auto mt-2">
+              <table className="t">
+                <thead><tr><th>№</th><th>Агрегат → машина → механизм</th><th>Причина · системная</th><th style={{ textAlign: "right" }}>За неделю, ч</th><th style={{ textAlign: "right" }}>Событий</th><th style={{ textAlign: "right" }}>Пред. неделя, ч</th><th style={{ textAlign: "right" }}>Δ, ч</th><th style={{ textAlign: "right" }}>С начала года, ч</th><th style={{ textAlign: "right" }}>Повторов</th><th>Разбор</th></tr></thead>
+                <tbody>{bw.rows.map((r: any, k: number) => {
+                  const d = r.h - r.prev;
+                  return (
+                    <tr key={k}>
+                      <td className="mono">{k + 1}</td>
+                      <td><b>{r.agg}</b>{r.ma ? " → " + r.ma : ""}{r.me ? " → " + r.me : ""}</td>
+                      <td>{r.pr}{r.sp ? " · " + r.sp : ""}</td>
+                      <td style={{ textAlign: "right" }}><b>{fmt(r.h, 1)}</b></td>
+                      <td style={{ textAlign: "right" }}>{r.n}</td>
+                      <td style={{ textAlign: "right" }}>{fmt(r.prev, 1)}</td>
+                      <td style={{ textAlign: "right", color: d > 0 ? "var(--color-acid-ink)" : d < 0 ? "#1c6b32" : undefined }}>{d > 0 ? "+" : ""}{fmt(d, 1)}</td>
+                      <td style={{ textAlign: "right" }}>{fmt(r.ytd, 1)}</td>
+                      <td style={{ textAlign: "right" }}>{r.repeats}</td>
+                      <td>{r.status === "нет разбора" ? <button className="btn btn-xs btn-ghost" onClick={onOpenRca}>Провести RCA</button> : <span className="small">{r.status}</span>}</td>
+                    </tr>
+                  );
+                })}</tbody>
+              </table>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
