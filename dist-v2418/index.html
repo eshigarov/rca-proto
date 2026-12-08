@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/rca-proto/v2418/favicon.svg" />
+    <title>RCA — разбор простоев</title>
+    <script type="module" crossorigin src="/rca-proto/v2418/assets/app.js"></script>
+    <link rel="stylesheet" crossorigin href="/rca-proto/v2418/assets/index.css">
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot-splash" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f5f5f4">
+        <div style="text-align:center;font:13px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;color:#6f6c66">
+          <div style="width:26px;height:26px;border:2px solid #d8d4cb;border-top-color:#0b0b0c;border-radius:50%;margin:0 auto 12px;animation:rca-spin 1s linear infinite"></div>
+          <b style="color:#2a2a2c">Cortex · Простои КСМД</b><br>
+          <span style="color:#8a8175">загрузка…</span>
+        </div>
+      </div>
+      <style>@keyframes rca-spin{to{transform:rotate(360deg)}}</style>
+    </div>
+    <noscript>
+      <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f5f5f4;font:14px system-ui,sans-serif;color:#2a2a2c;text-align:center;padding:24px">
+        Включите JavaScript, чтобы открыть консоль.
+      </div>
+    </noscript>
+  </body>
+</html>
