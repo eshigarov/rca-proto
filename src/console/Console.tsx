@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import plan from "./plan.json";
 import Summary from "./Summary";
 import Dynamics from "./Dynamics";
@@ -13,6 +13,7 @@ import LoadSettings from "./LoadSettings";
 import Chains from "./Chains";
 import Compare from "./Compare";
 import Classifier from "./Classifier";
+import RcaWorkspace from "../RcaWorkspace";
 
 type Route = keyof typeof plan;
 
@@ -181,8 +182,25 @@ function Placeholder({ route, onOpenRca }: { route: string; onOpenRca: () => voi
   );
 }
 
-export default function Console({ onOpenRca }: { onOpenRca: () => void }) {
-  const [route, setRoute] = useState<string>("home");
+const readHash = () => {
+  const h = window.location.hash.replace(/^#\/?/, "");
+  return h || "home";
+};
+
+export default function Console() {
+  const [route, setRouteState] = useState<string>(readHash);
+
+  useEffect(() => {
+    const onHash = () => setRouteState(readHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const setRoute = (r: string) => {
+    if (readHash() === r) { setRouteState(r); return; }
+    window.location.hash = "/" + r;
+  };
+  const onOpenRca = () => setRoute("rca-workspace");
   const rcaRoute = route.startsWith("rca-");
   const title = useMemo(() => ((plan as any)[route]?.title as string) || "Главная", [route]);
 
@@ -207,7 +225,7 @@ export default function Console({ onOpenRca }: { onOpenRca: () => void }) {
               {g.group && <div className="c-group">{g.group}</div>}
               {g.items.map((it) => (
                 <button key={it.id} className={"c-item" + (route === it.id ? " on" : "")}
-                  onClick={() => { if (it.id === "rca-workspace") onOpenRca(); else setRoute(it.id); }}>
+                  onClick={() => setRoute(it.id)}>
                   {it.num && <span className="mono" style={{ width: 26, display: "inline-block" }}>{it.num}</span>}
                   <span>{it.label}</span>
                 </button>
@@ -221,7 +239,7 @@ export default function Console({ onOpenRca }: { onOpenRca: () => void }) {
         </aside>
 
         <main className="c-main">
-          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : route === "kpe-peredel" ? <KpePeredel /> : route === "kpe-month" ? <KpeMonth /> : route === "kpe-reliability" ? <Reliability /> : route === "rca-pick" ? <Pick onOpenRca={onOpenRca} /> : route === "rca-registry" ? <Registry onOpenRca={onOpenRca} /> : route === "rca-actions" ? <Actions /> : route === "rca-effect" ? <Effect /> : route === "data-quality" ? <Quality /> : route === "data-load" ? <LoadSettings /> : route === "instruction" ? <Instruction /> : route === "drk" ? <DRK go={setRoute} /> : route === "ctoir" ? <CTOIR go={setRoute} /> : route === "an-chains" ? <Chains /> : route === "an-compare" ? <Compare /> : route === "an-classifier" ? <Classifier /> : rcaRoute ? <div className="card pad">Открываем RCA…</div> : <Placeholder route={route} onOpenRca={onOpenRca} />}
+          {route === "home" ? <Home go={setRoute} onOpenRca={onOpenRca} /> : route === "an-summary" ? <Summary /> : route === "an-dynamics" ? <Dynamics /> : route === "kpe-day" ? <KpeDay /> : route === "kpe-peredel" ? <KpePeredel /> : route === "kpe-month" ? <KpeMonth /> : route === "kpe-reliability" ? <Reliability /> : route === "rca-pick" ? <Pick onOpenRca={onOpenRca} /> : route === "rca-registry" ? <Registry onOpenRca={onOpenRca} /> : route === "rca-actions" ? <Actions /> : route === "rca-effect" ? <Effect /> : route === "data-quality" ? <Quality /> : route === "data-load" ? <LoadSettings /> : route === "instruction" ? <Instruction /> : route === "drk" ? <DRK go={setRoute} /> : route === "ctoir" ? <CTOIR go={setRoute} /> : route === "an-chains" ? <Chains /> : route === "an-compare" ? <Compare /> : route === "an-classifier" ? <Classifier /> : route === "rca-workspace" ? <RcaWorkspace onBack={() => setRoute("rca-pick")} /> : <Placeholder route={route} onOpenRca={onOpenRca} />}
         </main>
       </div>
     </div>
