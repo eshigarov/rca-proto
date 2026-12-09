@@ -27,9 +27,8 @@ export default function RcaWorkspace({ onBack }: { onBack: () => void }) {
   const [cases, setCases] = useState<RcaCase[]>(loadCases);
   const [selected, setSelected] = useState<string>(cases[0]?.id || "");
   const [tab, setTab] = useState(0);
-  const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<"all" | "work" | "done">("all");
   const [showNew, setShowNew] = useState(false);
+  const [note, setNote] = useState("");
 
   useEffect(() => { localStorage.setItem(STORE, JSON.stringify(cases)); }, [cases]);
 
@@ -37,14 +36,9 @@ export default function RcaWorkspace({ onBack }: { onBack: () => void }) {
   const ev = cur ? eventById(cur.eventId) : null;
   const asset = ev ? assetById(ev.assetId) : null;
 
-  const list = useMemo(() => cases.filter((c) => {
-    if (filter === "work" && c.status !== "В работе") return false;
-    if (filter === "done" && c.status !== "Проведён") return false;
-    const e = eventById(c.eventId);
-    const a = assetById(e.assetId);
-    const hay = (c.id + " " + a.path.join(" ") + " " + e.cause + " " + e.category).toLowerCase();
-    return hay.includes(q.toLowerCase());
-  }), [cases, filter, q]);
+  const doneN = cases.filter((c) => c.status === "Проведён").length;
+  const workN = cases.length - doneN;
+  const hoursN = cases.reduce((sum, c) => sum + eventById(c.eventId).hours, 0);
 
   const patch = (p: Partial<RcaCase>) => {
     if (!cur) return;
@@ -74,61 +68,43 @@ export default function RcaWorkspace({ onBack }: { onBack: () => void }) {
   ] : [];
 
   return (
-    <div className="app">
-      <header className="top">
-        <div className="mark">C</div>
-        <div className="brand">
-          <div className="brand-title">Cortex · RCA</div>
-          <div className="mono sub">разбор простоев · универсальный контур</div>
+    <div className="space-y-4">
+      <div>
+        <p className="mono">3.2 · разбор простоев</p>
+        <h1 className="h2 mt-1">Провести RCA</h1>
+        <p className="small muted">{cases.length} разборов · проведено {doneN} · в работе {workN} · {Math.round(hoursN).toLocaleString("ru-RU")} ч простоя</p>
+      </div>
+
+      <div className="card pad">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mono">разбор</span>
+          <span className="small muted">выберите разбор</span>
+          {[...cases].sort((x, y) => eventById(y.eventId).start.localeCompare(eventById(x.eventId).start)).map((c) => {
+            const e = eventById(c.eventId);
+            const a = assetById(e.assetId);
+            const label = c.id === "RCA-004" ? "Конвейер 2ПС-1 · Тракт подачи руды № 1" : assetLabel(a);
+            return (
+              <button key={c.id} className={"btn btn-xs " + (c.id === cur?.id ? "btn-primary" : "btn-ghost")}
+                onClick={() => { setSelected(c.id); setTab(0); }}>
+                {c.id} · {label} · {e.start.slice(0, 10).split("-").reverse().join(".")} · {e.hours.toFixed(1).replace(".", ",")} ч · {c.status === "Проведён" ? "Закрыт" : c.status}
+              </button>
+            );
+          })}
         </div>
-        <div className="flex-1" />
-        <span className="pill demo">данные демонстрационные</span>
-        <button className="btn btn-ghost" onClick={onBack}>← К консоли</button>
-        <button className="btn btn-acid" onClick={() => setShowNew(true)}>+ Новый разбор</button>
-      </header>
+        <div className="flex flex-wrap items-center gap-2 mt-2">
+          <button className="btn btn-xs btn-ghost" onClick={() => setShowNew(true)}>+ Новый разбор вручную</button>
+          <button className="btn btn-xs btn-ghost" onClick={onBack}>Выбрать простой в 3.1 →</button>
+          <button className="btn btn-xs btn-ghost" title="Экспорт книги в прототипе отключён — см. 4.2"
+            onClick={() => setNote("Выгрузка книги RCA в прототипе отключена: файлы не формируются (раздел 4.2).")}>Выгрузить книгу RCA (.xlsx)</button>
+          <button className="btn btn-xs btn-ghost" title="Загрузка книги в прототипе отключена — см. 4.2"
+            onClick={() => setNote("Загрузка книги RCA в прототипе отключена: файлы не читаются (раздел 4.2).")}>Загрузить книгу RCA…</button>
+        </div>
+        {note && <p className="small muted mt-2">{note}</p>}
+      </div>
 
-      <div className="shell">
-        <aside className="side">
-          <div className="flex items-center justify-between">
-            <p className="mono">история разборов · {cases.length}</p>
-            <span className="mono">{cases.filter((c) => c.status === "В работе").length} в работе</span>
-          </div>
-          <input className="inp mt-2" placeholder="Поиск: актив, причина, ID" value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="flex gap-1 mt-2">
-            {([["all", "Все"], ["work", "В работе"], ["done", "Проведённые"]] as const).map(([k, l]) => (
-              <button key={k} className={"btn btn-xs " + (filter === k ? "btn-primary" : "btn-ghost")} onClick={() => setFilter(k)}>{l}</button>
-            ))}
-          </div>
-
-          <div className="mt-3 space-y-1">
-            {list.map((c) => {
-              const e = eventById(c.eventId);
-              const a = assetById(e.assetId);
-              return (
-                <button key={c.id} className={"case-item" + (c.id === cur?.id ? " on" : "")} onClick={() => { setSelected(c.id); setTab(0); }}>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="mono">{c.id}</span>
-                    <span className={c.status === "Проведён" ? "pill ok" : "pill warn"} style={{ fontSize: 10.5 }}>{c.status}</span>
-                  </div>
-                  <div className="small" style={{ fontWeight: 600, marginTop: 2 }}>{assetLabel(a)}</div>
-                  <div className="small muted">{assetTrail(a)}</div>
-                  <div className="mono" style={{ marginTop: 3 }}>{c.date} · {e.hours.toFixed(1)} ч · {e.cause}</div>
-                </button>
-              );
-            })}
-            {list.length === 0 && <p className="small muted">Ничего не найдено.</p>}
-          </div>
-
-          <div className="card pad mt-4">
-            <p className="mono">как устроено</p>
-            <p className="small muted mt-1">Разбор не привязан к типу оборудования: актив задаётся путём «передел → участок → агрегат → узел», шаги и формы универсальны.</p>
-          </div>
-        </aside>
-
-        <main className="main">
-          {!cur && <div className="card pad">Разборов нет. Создайте первый.</div>}
-          {cur && ev && asset && (
-            <>
+      {!cur && <div className="card pad">Разборов нет. Создайте первый.</div>}
+      {cur && ev && asset && (
+        <>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="mono">{cur.id} · {asset.kind}</p>
@@ -159,10 +135,8 @@ export default function RcaWorkspace({ onBack }: { onBack: () => void }) {
                 {tab === 4 && <ActionsTab c={cur} ev={ev} asset={asset} patch={patch} />}
                 {tab === 5 && <ResultTab c={cur} ev={ev} asset={asset} patch={patch} />}
               </div>
-            </>
-          )}
-        </main>
-      </div>
+        </>
+      )}
 
       {showNew && (
         <div className="fixed inset-0 z-50 grid place-items-center" style={{ background: "rgba(11,11,12,.42)" }} onClick={() => setShowNew(false)}>
