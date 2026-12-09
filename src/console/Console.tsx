@@ -13,6 +13,7 @@ import LoadSettings from "./LoadSettings";
 import Chains from "./Chains";
 import Compare from "./Compare";
 import Classifier from "./Classifier";
+import Home from "./Home";
 import RcaWorkspace from "../RcaWorkspace";
 
 type Route = keyof typeof plan;
@@ -78,85 +79,6 @@ function Bar({ v, max, color }: { v: number; max: number; color?: string }) {
   );
 }
 
-function Home({ go, onOpenRca }: { go: (r: string) => void; onOpenRca: () => void }) {
-  const maxA = Math.max(...TOP_AGG.map((x) => x[1]));
-  const maxC = Math.max(...TOP_CAUSE.map((x) => x[1]));
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="mono">01.01.2025 — 30.09.2026 · 638 суток</p>
-          <h1 className="h2 mt-1">Главная</h1>
-          <p className="small muted">Итоги периода и переходы в разделы · цель по КСМД (СД + МД); конвейеры бюджетом не нормируются</p>
-        </div>
-        <div className="flex gap-2">
-          <span className="pill">165 968 простоев</span>
-          <span className="pill">36 агрегатов</span>
-        </div>
-      </div>
-
-      <div className="kpis">
-        {KPI.map((k) => (
-          <div key={k.label} className="kpi">
-            <span className="mono">{k.label}</span>
-            <b>{k.value}</b>
-            <span className="small muted">{k.sub}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid2">
-        <div className="card pad">
-          <p className="mono">ТОП-5 агрегатов по внеплановым простоям</p>
-          <div className="mt-3 space-y-2.5">
-            {TOP_AGG.map(([name, v], i) => (
-              <div key={name}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="small"><span className="mono" style={{ marginRight: 8 }}>{i + 1}</span>{name}</span>
-                  <b className="small">{v.toLocaleString("ru-RU")} ч</b>
-                </div>
-                <Bar v={v} max={maxA} />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="card pad">
-          <p className="mono">ТОП-5 причин внеплановых простоев</p>
-          <div className="mt-3 space-y-2.5">
-            {TOP_CAUSE.map(([name, v], i) => (
-              <div key={name}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="small"><span className="mono" style={{ marginRight: 8 }}>{i + 1}</span>{name}</span>
-                  <b className="small">{v.toLocaleString("ru-RU")} ч</b>
-                </div>
-                <Bar v={v} max={maxC} color="#0b0b0c" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <p className="mono mb-2">разделы</p>
-        <div className="grid grid-cols-2 gap-3" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))" }}>
-          {BLOCKS.map((b) => (
-            <button key={b.n} className="card pad text-left" onClick={() => (b.rca ? onOpenRca() : go(b.to))}>
-              <div className="flex items-center gap-2">
-                <span className="pill dark" style={{ padding: "2px 8px" }}>{b.n}</span>
-                <b>{b.t}</b>
-              </div>
-              <p className="small muted mt-1">{b.d}</p>
-              <div className="mt-2 space-y-1">
-                {b.items.map((x) => <div key={x} className="small" style={{ color: "var(--color-mute)" }}>{x}</div>)}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function Placeholder({ route, onOpenRca }: { route: string; onOpenRca: () => void }) {
   const p = (plan as any)[route] as { title: string; h2: string[]; pane: string } | undefined;
   if (!p) return <div className="card pad">Раздел не найден.</div>;
@@ -214,6 +136,7 @@ export default function Console() {
         </div>
         <div className="flex-1" />
         <span className="pill demo">данные СПЭП · 165 968</span>
+        <button className="btn btn-ghost" title="В прототипе файл не сохраняется — см. 4.2" onClick={() => {}}>Сохранить</button>
         <button className="btn btn-ghost" onClick={onOpenRca}>RCA</button>
       </header>
 
@@ -233,8 +156,10 @@ export default function Console() {
             </div>
           ))}
           <div className="card pad" style={{ marginTop: 12 }}>
-            <p className="mono">статус переноса</p>
-            <p className="small muted mt-1">Вся консоль работает: Главная, Инструкция, ДРК, ЦТОиР, 1.1–1.4, 2.1–2.5, 3.1–3.5, 4.1–4.2.</p>
+            <p className="mono">период данных</p>
+            <b className="small">01.01.2025 — 30.09.2026</b>
+            <p className="small muted">165 968 простоев</p>
+            <p className="small muted">зашитые данные файла</p>
           </div>
         </aside>
 
