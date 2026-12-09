@@ -3,7 +3,9 @@ import ev from "../data/home-events.json";
 
 const E = ev as any;
 const TYPES: string[] = E.types, AGGS: string[] = E.aggs, CAUSES: string[] = E.causes, ZONES: string[] = E.zones;
+const MACS: string[] = E.macs, MECS: string[] = E.mecs, SLUS: string[] = E.slus;
 const D = E.d as number[], A = E.a as number[], C = E.c as number[], Z = E.z as number[], T = E.t as number[], H = E.h as number[];
+const MC = E.mc as number[], MH = E.mh as number[], SL = E.sl as number[], SH = E.sh as number[];
 const N = H.length;
 const D0 = Date.UTC(2025, 0, 1);
 const UNITS = 36;
@@ -11,22 +13,23 @@ const fmt = (n: number, d = 0) => n.toLocaleString("ru-RU", { minimumFractionDig
 const iso = (day: number) => new Date(D0 + day * 86400000).toISOString().slice(0, 10);
 const dayOf = (s: string) => Math.round((Date.parse(s + "T00:00:00Z") - D0) / 86400000);
 const ru = (s: string) => s.split("-").reverse().join(".");
-const RESERVE_FULL = 2877.7;     // резерв по балансу времени 1.3 за весь период
+const RESERVE_FULL = 2877.7;
 const GOALS = { ktg: 85.5, kg: 86.8, kio: 75.7 };
+/** округление «половина вниз» — как в исходнике: 2,15 -> 2,1; 8,69 -> 8,7 */
+const halfDown = (x: number) => { const y = x * 10, f = Math.floor(y), frac = y - f; return (frac > 0.5 + 1e-9 ? f + 1 : f) / 10; };
 
-type F = { types: Set<number>; zones: Set<string>; agg: string; cause: string };
+type F = { types: Set<number>; zones: Set<string>; shifts: Set<number>; agg: string; cause: string; mac: string; mec: string; slu: string };
 
 export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpenRca: () => void }) {
   const [from, setFrom] = useState("2025-01-01");
   const [to, setTo] = useState("2026-09-30");
   const [preset, setPreset] = useState<"all" | "ytd" | "q" | "m" | "d30">("all");
   const [openF, setOpenF] = useState(false);
-  const [f, setF] = useState<F>({ types: new Set(), zones: new Set(), agg: "", cause: "" });
+  const [f, setF] = useState<F>({ types: new Set(), zones: new Set(), shifts: new Set(), agg: "", cause: "", mac: "", mec: "", slu: "" });
 
   const setPeriod = (p: typeof preset) => {
     setPreset(p);
-    const end = "2026-09-30";
-    const endDay = dayOf(end);
+    const end = "2026-09-30", endDay = dayOf(end);
     if (p === "all") { setFrom("2025-01-01"); setTo(end); }
     if (p === "ytd") { setFrom("2026-01-01"); setTo(end); }
     if (p === "d30") { setFrom(iso(endDay - 29)); setTo(end); }
@@ -38,20 +41,24 @@ export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpe
     const d0 = Math.max(0, dayOf(from)), d1 = Math.min(637, dayOf(to));
     const days = d1 - d0 + 1;
     const cal = 24 * days * UNITS;
-    let all = 0, techPl = 0, techUn = 0, planned = 0, unpl = 0, ppr = 0, n = 0;
+    let all = 0, techPl = 0, techUn = 0, unpl = 0, ppr = 0, n = 0;
     const byAgg = new Map<number, number>(), byCause = new Map<number, number>();
     for (let i = 0; i < N; i++) {
       const day = D[i];
       if (day < d0 || day > d1) continue;
       if (f.types.size && !f.types.has(T[i])) continue;
       if (f.zones.size && !f.zones.has(ZONES[Z[i]])) continue;
+      if (f.shifts.size && !f.shifts.has(SH[i])) continue;
       if (f.agg && AGGS[A[i]] !== f.agg) continue;
       if (f.cause && CAUSES[C[i]] !== f.cause) continue;
+      if (f.mac && MACS[MC[i]] !== f.mac) continue;
+      if (f.mec && MECS[MH[i]] !== f.mec) continue;
+      if (f.slu && SLUS[SL[i]] !== f.slu) continue;
       const hrs = H[i];
       all += hrs; n++;
       const ty = TYPES[T[i]];
       const isPlanned = ty === "Технические плановые" || ty === "Технологические плановые";
-      if (isPlanned) planned += hrs; else {
+      if (isPlanned) { /* плановые */ } else {
         unpl += hrs;
         byAgg.set(A[i], (byAgg.get(A[i]) || 0) + hrs);
         byCause.set(C[i], (byCause.get(C[i]) || 0) + hrs);
@@ -63,21 +70,21 @@ export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpe
     const reserve = RESERVE_FULL * (days / 638);
     const work = cal - all;
     const nom = cal - ppr - reserve;
-    const top = (m: Map<number, number>, names: string[]) => [...m.entries()].sort((x, y) => y[1] - x[1]).slice(0, 5)
+    const top = (m2: Map<number, number>, names: string[]) => [...m2.entries()].sort((x, y) => y[1] - x[1]).slice(0, 5)
       .map(([k, v]) => ({ name: names[k], hours: v }));
     return {
-      days, cal, all, techPl, techUn, planned, unpl, n, ppr,
-      ktg: (cal ? ((cal - techPl - techUn) / cal) * 100 : 0),
-      kg: (nom > 0 ? (work / nom) * 100 : 0),
-      kio: (cal ? (work / cal) * 100 : 0),
+      days, cal, all, techPl, techUn, unpl, n, ppr,
+      ktg: cal ? ((cal - techPl - techUn) / cal) * 100 : 0,
+      kg: nom > 0 ? (work / nom) * 100 : 0,
+      kio: cal ? (work / cal) * 100 : 0,
       topAgg: top(byAgg, AGGS), topCause: top(byCause, CAUSES),
     };
   }, [from, to, f]);
 
-  const activeF = f.types.size + f.zones.size + (f.agg ? 1 : 0) + (f.cause ? 1 : 0);
+  const activeF = f.types.size + f.zones.size + f.shifts.size + (f.agg ? 1 : 0) + (f.cause ? 1 : 0) + (f.mac ? 1 : 0) + (f.mec ? 1 : 0) + (f.slu ? 1 : 0);
   const maxA = Math.max(1, ...calc.topAgg.map((x) => x.hours));
   const maxC = Math.max(1, ...calc.topCause.map((x) => x.hours));
-  const pct = (v: number, g: number) => (v - g).toFixed(1).replace(".", ",");
+  const pp = (v: number, g: number, floor = false) => { const d = v - g; const r = floor ? Math.floor(d * 10) / 10 : Math.round(d * 10) / 10; return (r >= 0 ? "+" : "") + String(r).replace(".", ","); };
 
   return (
     <div className="space-y-4">
@@ -100,7 +107,10 @@ export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpe
           <button className={"btn btn-xs " + (preset === "m" ? "btn-primary" : "btn-ghost")} onClick={() => setPeriod("m")}>Месяц</button>
           <button className={"btn btn-xs " + (preset === "d30" ? "btn-primary" : "btn-ghost")} onClick={() => setPeriod("d30")}>30 дней</button>
           <button className={"btn btn-xs " + (activeF ? "btn-primary" : "btn-ghost")} onClick={() => setOpenF(!openF)}>Фильтры{activeF ? " · " + activeF : ""}</button>
-          <span className="pill">Отобрано <b>{fmt(calc.n)}</b> из {fmt(N)} простоев · <b>{fmt(calc.all)}</b> ч</span>
+          <span className="pill" style={{ maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+            title={"Отобрано " + fmt(calc.n) + " из " + fmt(N) + " простоев · " + fmt(calc.all) + " ч"}>
+            Отобрано <b>{fmt(calc.n)}</b> из {fmt(N)} · <b>{fmt(calc.all)}</b> ч
+          </span>
         </div>
 
         {openF && (
@@ -119,6 +129,13 @@ export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpe
                   onClick={() => setF((p) => { const s = new Set(p.zones); s.has(x) ? s.delete(x) : s.add(x); return { ...p, zones: s }; })}>{x}</button>
               ))}
             </div>
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="mono" style={{ width: 110 }}>смена</span>
+              {[1, 2, 3].map((s) => (
+                <button key={s} className={"btn btn-xs " + (f.shifts.has(s) ? "btn-primary" : "btn-ghost")}
+                  onClick={() => setF((p) => { const n2 = new Set(p.shifts); n2.has(s) ? n2.delete(s) : n2.add(s); return { ...p, shifts: n2 }; })}>Смена {s}</button>
+              ))}
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="mono" style={{ width: 110 }}>агрегат</span>
               <select className="inp" value={f.agg} onChange={(e) => setF((p) => ({ ...p, agg: e.target.value }))}>
@@ -128,7 +145,21 @@ export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpe
               <select className="inp" value={f.cause} onChange={(e) => setF((p) => ({ ...p, cause: e.target.value }))}>
                 <option value="">все</option>{CAUSES.map((x) => <option key={x} value={x}>{x}</option>)}
               </select>
-              <button className="btn btn-xs btn-ghost" onClick={() => setF({ types: new Set(), zones: new Set(), agg: "", cause: "" })}>Сбросить</button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mono" style={{ width: 110 }}>машина</span>
+              <select className="inp" value={f.mac} onChange={(e) => setF((p) => ({ ...p, mac: e.target.value }))}>
+                <option value="">все</option>{MACS.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+              <span className="mono" style={{ width: 60 }}>механизм</span>
+              <select className="inp" value={f.mec} onChange={(e) => setF((p) => ({ ...p, mec: e.target.value }))}>
+                <option value="">все</option>{MECS.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+              <span className="mono" style={{ width: 60 }}>служба</span>
+              <select className="inp" value={f.slu} onChange={(e) => setF((p) => ({ ...p, slu: e.target.value }))}>
+                <option value="">все</option>{SLUS.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+              <button className="btn btn-xs btn-ghost" onClick={() => setF({ types: new Set(), zones: new Set(), shifts: new Set(), agg: "", cause: "", mac: "", mec: "", slu: "" })}>Сбросить</button>
             </div>
           </div>
         )}
@@ -141,14 +172,14 @@ export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpe
         </div>
         <div className="kpis mt-2">
           {[
-            { k: "КТГ · техническая готовность", v: calc.ktg, g: GOALS.ktg, unit: "%" },
-            { k: "КГ · готовность к работе", v: calc.kg, g: GOALS.kg, unit: "%" },
-            { k: "КИО · использование", v: calc.kio, g: GOALS.kio, unit: "%" },
+            { k: "КТГ · техническая готовность", v: calc.ktg, g: GOALS.ktg },
+            { k: "КГ · готовность к работе", v: calc.kg, g: GOALS.kg },
+            { k: "КИО · использование", v: calc.kio, g: GOALS.kio },
           ].map((c) => (
             <div className="kpi" key={c.k} style={{ position: "relative", overflow: "hidden" }}>
               <span className="mono">{c.k}</span>
-              <b>{fmt(c.v, 1)} <span style={{ fontSize: 13, fontWeight: 400 }}>{c.unit}</span></b>
-              <span className="small muted">цель {String(c.g).replace(".", ",")} · {c.v >= c.g ? "+" : ""}{pct(c.v, c.g)} п.п.</span>
+              <b>{fmt(c.v, 1)} <span style={{ fontSize: 13, fontWeight: 400 }}>%</span></b>
+              <span className="small muted">цель {String(c.g).replace(".", ",")} · {pp(c.v, c.g, c.k.indexOf("КГ") === 0)} п.п.</span>
               <i style={{ position: "absolute", left: 0, bottom: 0, height: 3, width: Math.max(2, Math.min(100, c.v)) + "%", background: "var(--color-acid)" }} />
             </div>
           ))}
@@ -156,7 +187,7 @@ export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpe
             <span className="mono">Простой за период</span>
             <b>{fmt(calc.all)} <span style={{ fontSize: 13, fontWeight: 400 }}>ч</span></b>
             <span className="small muted">внеплановые {fmt(calc.unpl)} ч · {Math.round((calc.unpl / (calc.all || 1)) * 100)} %</span>
-            <i style={{ position: "absolute", left: 0, bottom: 0, height: 3, width: Math.max(2, Math.min(100, (calc.all / calc.cal) * 100 * 3)) + "%", background: "var(--color-acid)" }} />
+            <i style={{ position: "absolute", left: 0, bottom: 0, height: 3, width: Math.max(2, Math.min(100, (calc.all / calc.cal) * 300)) + "%", background: "var(--color-acid)" }} />
           </div>
         </div>
       </div>
@@ -211,8 +242,7 @@ export default function Home({ go, onOpenRca }: { go: (r: string) => void; onOpe
               </div>
               <div className="mt-2 space-y-1">
                 {b.items.map(([num, label, route]) => (
-                  <button key={num} className="small" style={{ display: "block", textAlign: "left" }}
-                    onClick={() => go(route)}>
+                  <button key={num} className="small" style={{ display: "block", textAlign: "left" }} onClick={() => go(route)}>
                     <span className="mono" style={{ marginRight: 8, color: "#b6b2a8" }}>{num}</span>{label}
                   </button>
                 ))}
