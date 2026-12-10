@@ -281,25 +281,67 @@ export function Actions() {
       </div>
       <div className="grid2">
         <div className="card pad">
-          <p className="mono mb-2">просроченные</p>
-          {acts.filter((a) => a.status === "Просрочено").length === 0 && <p className="small muted">Нет просроченных.</p>}
-          {acts.filter((a) => a.status === "Просрочено").map((a) => (
-            <div key={a.id} className="small" style={{ marginBottom: 6 }}><b>{a.id}</b> · {a.title.slice(0, 80)} <span className="muted">· {a.owner} · до {a.due}</span></div>
-          ))}
+          <p className="mono mb-2">3.4.1 · ТОП просроченных мероприятий · дней просрочки на сегодня</p>
+          {(() => {
+            const list = acts.filter((a) => a.status === "Просрочено")
+              .map((a) => ({ ...a, days: Math.round((TODAY.getTime() - (parseRu(a.due) || TODAY).getTime()) / 86400000) }))
+              .sort((x, y) => y.days - x.days);
+            if (!list.length) return <p className="small muted">Нет просроченных.</p>;
+            const maxD = Math.max(1, ...list.map((a) => a.days));
+            return list.map((a) => (
+              <div key={a.id} style={{ marginBottom: 7 }}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <b className="mono">{a.id}</b> · {a.title.slice(0, 60)}
+                  </span>
+                  <b className="mono">{a.days} дн.</b>
+                </div>
+                <div style={{ height: 3, background: "var(--color-line)", marginTop: 3 }}>
+                  <div style={{ height: 3, width: (a.days / maxD) * 100 + "%", background: "#c2410c" }} />
+                </div>
+                <div className="small muted">{a.owner} · срок {a.due}</div>
+              </div>
+            ));
+          })()}
         </div>
         <div className="card pad">
-          <p className="mono mb-2">по ответственным</p>
-          {byOwner.map(([o, n]) => <div key={o} className="flex justify-between gap-3 small"><span>{o}</span><b>{n}</b></div>)}
+          <p className="mono mb-2">3.4.2 · Мероприятия по ответственным</p>
+          {byOwner.map(([o, n]) => (
+            <div key={o} style={{ marginBottom: 6 }}>
+              <div className="flex justify-between gap-3 small"><span>{o}</span><b>{n}</b></div>
+              <div style={{ height: 3, background: "var(--color-line)", marginTop: 3 }}>
+                <div style={{ height: 3, width: (n / Math.max(1, acts.length)) * 100 + "%", background: "var(--color-acid)" }} />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
       <div className="card pad overflow-x-auto">
-        <p className="mono mb-2">все мероприятия</p>
+        <p className="mono mb-2">3.4.3 · Мероприятия</p>
         <table className="t">
           <thead><tr><th>ID</th><th>Мероприятие</th><th>Разбор</th><th>Тип</th><th>Ответственный</th><th>Срок</th><th>Статус</th><th style={{ textAlign: "right" }}>Эффект, ч/год</th></tr></thead>
           <tbody>{acts.map((a: any) => (
             <tr key={a.id}><td>{a.id}</td><td>{a.title}</td><td>{a.caseId}</td><td>{a.type}</td><td>{a.owner}</td><td>{a.due}</td><td><span className={a.status === "Выполнено" ? "pill ok" : a.status === "Просрочено" ? "pill warn" : "pill"}>{a.status}</span></td><td style={{ textAlign: "right" }}>{fmt(a.effect || 0)}</td></tr>
           ))}</tbody>
         </table>
+      </div>
+      <div className="card pad">
+        <p className="mono mb-2">3.4.4 · Исполнение по разборам</p>
+        {statCases.map((c: any) => {
+          const list = (c.actions || []) as any[];
+          const d = list.filter((a) => a.done).length;
+          return (
+            <div key={c.id} style={{ marginBottom: 8 }}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="small"><b className="mono">{c.id}</b> · {assetById(eventById(c.eventId).assetId).path.slice(-1)[0]}</span>
+                <b className="mono">{d} / {list.length}</b>
+              </div>
+              <div style={{ height: 4, background: "var(--color-line)", marginTop: 3 }}>
+                <div style={{ height: 4, width: (list.length ? (d / list.length) * 100 : 0) + "%", background: "var(--color-acid)" }} />
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -332,11 +374,33 @@ export function Effect() {
         ))}
       </div>
       <div className="card pad overflow-x-auto">
-        <p className="mono mb-2">сводка</p>
+        <p className="mono mb-2">3.5.1 · Сводка по мероприятиям</p>
         <table className="t">
-          <thead><tr><th>Разбор</th><th>Актив</th><th style={{ textAlign: "right" }}>Мероприятий</th><th style={{ textAlign: "right" }}>Выполнено</th><th style={{ textAlign: "right" }}>Эффект, ч/год</th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.id}><td>{r.id}</td><td>{r.agg}</td><td style={{ textAlign: "right" }}>{r.n}</td><td style={{ textAlign: "right" }}>{r.done}</td><td style={{ textAlign: "right" }}>{fmt(r.effect)}</td></tr>)}</tbody>
+          <thead><tr><th>Разбор</th><th>Мероприятие</th><th>Привязка</th><th>Срок</th><th>Статус</th><th style={{ textAlign: "right" }}>Эффект, ч/год</th></tr></thead>
+          <tbody>{statCases.flatMap((c: any) => ((c.actions || []) as any[]).map((a) => (
+            <tr key={c.id + a.id}>
+              <td>{c.id}</td>
+              <td><b className="mono">{a.id}</b> · {a.title.slice(0, 70)}</td>
+              <td>{assetById(eventById(c.eventId).assetId).path.slice(-1)[0]}</td>
+              <td className="mono">{a.due}</td>
+              <td><span className={a.done ? "pill ok" : (parseRu(a.due) && parseRu(a.due)! < TODAY ? "pill warn" : "pill")}>{a.done ? "Выполнено" : (parseRu(a.due) && parseRu(a.due)! < TODAY ? "Просрочено" : "В работе")}</span></td>
+              <td style={{ textAlign: "right" }}>{fmt(+a.effect || 0)}</td>
+            </tr>
+          )))}</tbody>
         </table>
+      </div>
+      <div className="card pad">
+        <p className="mono mb-2">3.5.2 · Карточки оценки</p>
+        {statCases.flatMap((c: any) => ((c.actions || []) as any[]).map((a) => (
+          <div key={c.id + a.id} style={{ borderTop: "1px solid var(--color-line)", paddingTop: 8, marginTop: 8 }}>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="small"><b className="mono">{a.id}</b> · {a.title.slice(0, 70)}</span>
+              <span className={a.done ? "pill ok" : "pill warn"}>{a.done ? "внедрено" : "не внедрено"}</span>
+            </div>
+            <p className="small muted mt-1">Привязка: {assetById(eventById(c.eventId).assetId).path.join(" → ")} · факт: {a.done || "—"} · статус: {a.status || (a.done ? "Выполнено" : "Просрочено")}</p>
+            <p className="small muted">{a.done ? "Оценка «до/после» появится после накопления 3 мес. наблюдения за привязанной связкой." : "Мероприятие не внедрено (нет даты факта, статус «Просрочено») — оценка невозможна. По плановой дате оценка не выполняется."}</p>
+          </div>
+        )))}
       </div>
     </div>
   );

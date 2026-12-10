@@ -135,13 +135,25 @@ export default function Console() {
           <div className="mono sub">инженерная консоль · 01.01.2025 — 30.09.2026</div>
         </div>
         <div className="flex-1" />
-        <span className="pill demo">данные СПЭП · 165 968</span>
-        <button className="btn btn-ghost" title="В прототипе файл не сохраняется — см. 4.2" onClick={() => {}}>Сохранить</button>
+        <span className="small muted" title="В прототипе файл не пересобирается — см. 4.2">Файл сохранён 13.10.2026 12:39</span>
+        <button className="btn btn-ghost" onClick={() => setRoute("data-load")}>Сохранить</button>
+        <button className="btn btn-ghost" title="История версий — в прототипе недоступна">⟲</button>
+        <button className="btn btn-ghost" title="Меню — в прототипе недоступно">⋯</button>
         <button className="btn btn-ghost" onClick={onOpenRca}>RCA</button>
       </header>
 
       <div className="c-shell">
         <aside className="c-side">
+          <div className="card pad" style={{ marginBottom: 10 }}>
+            <div className="flex items-center justify-between">
+              <p className="mono">вид</p>
+              <button className="small muted" onClick={() => setRoute("home")}>все разделы</button>
+            </div>
+            <div className="flex gap-1 mt-1">
+              <button className={"btn btn-xs " + (route === "drk" ? "btn-primary" : "btn-ghost")} onClick={() => setRoute("drk")}>ДРК</button>
+              <button className={"btn btn-xs " + (route === "ctoir" ? "btn-primary" : "btn-ghost")} onClick={() => setRoute("ctoir")}>ЦТОиР</button>
+            </div>
+          </div>
           <div className="mono" style={{ marginBottom: 8 }}>разделы</div>
           {NAV.map((g, gi) => (
             <div key={gi} style={{ marginBottom: 10 }}>

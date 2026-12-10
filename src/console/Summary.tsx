@@ -1,4 +1,17 @@
 import data from "../data/summary.json";
+import homeEvents from "../data/home-events.json";
+
+/** события по типу на собственной базе 2.1 (внутренние подразделения исключены) */
+const typeEvents: Record<string, number> = (() => {
+  const E = homeEvents as any;
+  const m: Record<string, number> = {};
+  for (let i = 0; i < E.h.length; i++) {
+    const ty = E.types[E.t[i]];
+    if (/^Внутренние подразделения/.test(ty)) continue;
+    m[ty] = (m[ty] || 0) + 1;
+  }
+  return m;
+})();
 
 const fmt = (n: number) => n.toLocaleString("ru-RU");
 const pct = (n: number, d: number) => (Math.round((n / d) * 1000) / 10).toFixed(1).replace(".", ",");
@@ -70,20 +83,41 @@ export default function Summary() {
         </div>
         <div className="space-y-3">
           <div className="card pad">
-            <p className="mono">структура по типам</p>
+            <p className="mono">2.1.5 · структура простоев по типам</p>
+            <p className="small muted mt-1">6 типов · {fmt(data.total)} ч · предыдущего периода в данных нет</p>
             <table className="t mt-2">
-              <thead><tr><th>Тип</th><th style={{ textAlign: "right" }}>Часы</th><th style={{ textAlign: "right" }}>Доля</th></tr></thead>
+              <thead><tr><th>Тип простоя</th><th style={{ textAlign: "right" }}>Часы</th><th style={{ textAlign: "right" }}>События</th><th style={{ textAlign: "right" }}>Доля</th><th style={{ textAlign: "right" }}>Δ к прошлому</th></tr></thead>
               <tbody>{data.types.map((t) => (
-                <tr key={t.name}><td>{t.name}</td><td style={{ textAlign: "right" }}>{fmt(t.hours)}</td><td style={{ textAlign: "right" }}>{pct(t.hours, data.total)} %</td></tr>
+                <tr key={t.name}><td>{t.name}</td><td style={{ textAlign: "right" }}>{fmt(t.hours)}</td><td style={{ textAlign: "right" }}>{fmt(typeEvents[t.name] || 0)}</td><td style={{ textAlign: "right" }}>{pct(t.hours, data.total)} %</td><td style={{ textAlign: "right" }} className="muted">—</td></tr>
               ))}</tbody>
             </table>
           </div>
           <div className="card pad">
-            <p className="mono">ТОП-5 причин</p>
-            <div className="mt-2 space-y-1.5">
-              {data.topCauses.slice(0, 5).map((c) => (
-                <div key={c.name} className="flex justify-between gap-3 small"><span>{c.name}</span><b>{fmt(c.hours)} ч</b></div>
-              ))}
+            <p className="mono">2.1.4 · Парето причин · уровень «Причина»</p>
+            <p className="small muted mt-1">линия — накопленная доля; 80 % показывает, сколько причин дают основную массу</p>
+            <div className="mt-2">
+              {(() => {
+                const list = (data as any).topCauses.slice(0, 12);
+                const total = list.reduce((a: number, b: any) => a + b.hours, 0);
+                let cum = 0;
+                return list.map((c: any, i: number) => {
+                  cum += c.hours;
+                  return (
+                    <div key={c.name} style={{ marginBottom: 5 }}>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          <span className="mono" style={{ marginRight: 6, color: "#b6b2a8" }}>{i + 1}</span>{c.name}
+                        </span>
+                        <b className="mono">{fmt(c.hours)} ч</b>
+                      </div>
+                      <div style={{ height: 3, background: "var(--color-line)", marginTop: 3 }}>
+                        <div style={{ height: 3, width: (c.hours / total) * 100 + "%", background: "var(--color-acid)" }} />
+                      </div>
+                      <div className="mono" style={{ fontSize: 9, color: "#8a8578" }}>накоплено {Math.round((cum / total) * 100)} %</div>
+                    </div>
+                  );
+                });
+              })()}
             </div>
           </div>
         </div>
