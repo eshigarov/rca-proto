@@ -14,18 +14,16 @@ function cleanAgg(v) {
   if (keep.length) head += ' · ' + keep[keep.length - 1];
   return head.replace(/\s+/g, ' ').trim();
 }
-const emptyLab = (v) => (v === 'не указано' ? 'не заполнено' : v);
+const emptyLab = (v) => (!v || v === 'не указано' ? 'не заполнено' : v);
+const spLab = (v) => (!v || v === 'не указано' ? 'не указана' : v);
 
-/* часы листьев из данных (для сортировки списков) */
 const hours = new Map();
 for (let i = 0; i < E.h.length; i++) {
   if (!JS.has(ymOf(E.d[i]))) continue;
-  const sp = E.sp[i] < 0 ? 'не указана' : E.sprs[E.sp[i]];
-  const k = [cleanAgg(E.aggs[E.a[i]]), emptyLab(E.macs[E.mc[i]]), emptyLab(E.mecs[E.mh[i]]), E.causes[E.c[i]], sp].join('|');
+  const k = [cleanAgg(E.aggs[E.a[i]]), emptyLab(E.macs[E.mc[i]]), emptyLab(E.mecs[E.mh[i]]), E.causes[E.c[i]], spLab(E.sprs[E.sp[i]])].join('|');
   hours.set(k, (hours.get(k) || 0) + E.h[i]);
 }
 
-/* метки берём из оригинального движка (полный обход дерева 2.3.6, 2790 листьев) */
 const cnt = { sys: 0, one: 0, low: 0 };
 const sys = [], one = [];
 for (const L of LAB) {
@@ -40,4 +38,4 @@ sys.sort((a, b) => b.h - a.h);
 one.sort((a, b) => b.h - a.h);
 const rule = { window: 6, monthsMin: 3, minHours: 8, minShare: 0.05, depth: 12 };
 fs.writeFileSync(new URL('../src/data/sys-class.json', import.meta.url), JSON.stringify({ rule, cnt, leaves: LAB.length, sys: sys.slice(0, 30), one: one.slice(0, 30) }));
-console.log('cnt', cnt, 'leaves', LAB.length);
+console.log('cnt', cnt, 'leaves', LAB.length, 'top', sys[0].ag, sys[0].h);

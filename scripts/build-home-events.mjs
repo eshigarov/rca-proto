@@ -10,7 +10,7 @@ const types = pd(m.D.TIP), aggs = pd(m.D.AGG), causes = pd(m.D.PRI), zones = pd(
 const macs = pd(m.D.MAC), mecs = pd(m.D.MEC), slus = pd(m.D.SLU), sprs = pd(m.D.SPR);
 const idx = (arr) => new Map(arr.map((x, i) => [x, i]));
 const ai = idx(aggs), ci = idx(causes), zi = idx(zones), mi = idx(macs), mei = idx(mecs), si = idx(slus), spi = idx(sprs);
-const pick = (map, arr, v) => { const k = map.get(arr[v ? v - 1 : 0] || 'не указано'); return k === undefined ? -1 : k; };
+const pick = (map, arr, v) => { if (!v) return -1; const k = map.get(arr[v - 1]); return k === undefined ? -1 : k; };
 
 const d = [], a = [], c = [], z = [], t = [], h = [], mc = [], mh = [], sl = [], sh = [], sp = [];
 for (let i = 0; i < g.n; i++) {
