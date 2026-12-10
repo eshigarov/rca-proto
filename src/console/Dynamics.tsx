@@ -1,7 +1,8 @@
 import { useState } from "react";
 import data from "../data/dynamics.json";
 import agg from "../data/month-agg.json";
-import sysCounts from "../data/sys-counts.json";
+import sysClass from "../data/sys-class.json";
+const SC = sysClass as any;
 const M = agg.months as string[];
 const ROWS = agg.rows as any[];
 const LINKS = agg.links as any[];
@@ -143,24 +144,29 @@ export default function Dynamics() {
 
       <div className="card pad">
         <p className="mono mb-2">2.3.6 · Системные и разовые: по узлам и месяцам</p>
-        <p className="small muted mb-2">с системной причиной {(sysCounts as any).systemic} · разовых {(sysCounts as any).oneOff} · показано 12 мес. из {M.length}</p>
+        <p className="small muted mb-2">
+          показано 12 мес. из {M.length} · системных <b>{SC.cnt.sys}</b> · разовых <b>{SC.cnt.one}</b> · ниже порога {SC.cnt.low}
+        </p>
+        <p className="small muted mb-2">
+          правило: окно {SC.rule.window} мес. с наработкой агрегата; связка значима при ≥ {SC.rule.minHours} ч за период
+          или ≥ {Math.round(SC.rule.minShare * 100)} % часов узла; системная — в ≥ {SC.rule.monthsMin} месяцах окна, иначе разовая.
+        </p>
         <div className="grid2">
           <div>
-            <p className="mono">системные (повторяются)</p>
-            {LINKS.filter((l) => l.n >= 3).slice(0, 6).map((l) => (
-              <div key={"s" + l.agg + l.cause} className="small" style={{ marginBottom: 4 }}>
-                {l.agg} · {l.cause} <span className="muted">· {l.n} соб. · {num(l.total, 0)} ч</span>
+            <p className="mono">системные · топ по часам</p>
+            {SC.sys.slice(0, 8).map((l: any) => (
+              <div key={"s" + l.ag + l.pr + l.sp} className="small" style={{ marginBottom: 4 }}>
+                {l.ag} · {l.pr} <span className="muted">· {num(l.h, 0)} ч · {l.mos} мес.</span>
               </div>
             ))}
           </div>
           <div>
-            <p className="mono">разовые</p>
-            {LINKS.filter((l) => l.n === 1).slice(0, 6).map((l) => (
-              <div key={"o" + l.agg + l.cause} className="small" style={{ marginBottom: 4 }}>
-                {l.agg} · {l.cause} <span className="muted">· {num(l.total, 1)} ч</span>
+            <p className="mono">разовые · топ по часам</p>
+            {SC.one.slice(0, 8).map((l: any) => (
+              <div key={"o" + l.ag + l.pr + l.sp} className="small" style={{ marginBottom: 4 }}>
+                {l.ag} · {l.pr} <span className="muted">· {num(l.h, 1)} ч · {l.mos} мес.</span>
               </div>
             ))}
-            {LINKS.filter((l) => l.n === 1).length === 0 && <p className="small muted">в топе нет разовых</p>}
           </div>
         </div>
       </div>
