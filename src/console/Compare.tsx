@@ -1,11 +1,26 @@
 import { useMemo, useState } from "react";
 import data from "../data/compare-class.json";
+import aggKpiJson from "../data/agg-kpi.json";
+import relJson from "../data/reliability.json";
 
 type Agg = { id: number; name: string; h: number; uh: number; n: number; avg: number; causes: Array<{ name: string; h: number }>; months: number[] };
 const aggs = data.aggregates as Agg[];
 const months = data.months as string[];
 const fmt = (n: number, d = 0) => n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
 const ru = (ym: string) => ym.slice(2).replace("-", ".");
+const extra = (name: string) => {
+  const k: any = (aggKpiJson as any[]).find((x) => x.name === name) || {};
+  const r: any = (relJson.aggs as any[]).find((x) => x.name === name) || {};
+  return {
+    tech: (k.techPl || 0) + (k.techUn || 0),
+    fail: r.fail || 0,
+    mtbf: r.mtbf || 0,
+    mttr: r.mttr || 0,
+    mttf: k.mttf || 0,
+    ktg: k.ktg || 0,
+    kio: k.kio || 0,
+  };
+};
 
 function Line({ vals, color, max }: { vals: number[]; color: string; max: number }) {
   const W = 1000, H = 180;
@@ -94,6 +109,24 @@ export default function Compare() {
           </tbody>
         </table>
         <p className="small muted mt-3">Красным — где B хуже A, зелёным — где лучше. Сравнение идёт по внеплановым часам, как в оригинале.</p>
+      </div>
+
+      <div className="card pad overflow-x-auto">
+        <p className="mono mb-2">2.4.3 · Сравнение — дельта Б − А по ключевым показателям</p>
+        <table className="t">
+          <thead><tr><th>Показатель</th><th style={{ textAlign: "right" }}>{a.name}</th><th style={{ textAlign: "right" }}>{b.name}</th><th style={{ textAlign: "right" }}>Дельта Б − А</th></tr></thead>
+          <tbody>
+            {metric("Доля внеплановых", a.h ? (a.uh / a.h) * 100 : 0, b.h ? (b.uh / b.h) * 100 : 0, delta(a.h ? (a.uh / a.h) * 100 : 0, b.h ? (b.uh / b.h) * 100 : 0), 1, "%")}
+            {metric("Технические простои", extra(a.name).tech, extra(b.name).tech, delta(extra(a.name).tech, extra(b.name).tech), 0, "ч")}
+            {metric("Отказов", extra(a.name).fail, extra(b.name).fail, delta(extra(a.name).fail, extra(b.name).fail), 0, "")}
+            {metric("MTBF", extra(a.name).mtbf, extra(b.name).mtbf, delta(extra(a.name).mtbf, extra(b.name).mtbf), 1, "ч")}
+            {metric("MTTR", extra(a.name).mttr, extra(b.name).mttr, delta(extra(a.name).mttr, extra(b.name).mttr), 2, "ч")}
+            {metric("MTTF", extra(a.name).mttf, extra(b.name).mttf, delta(extra(a.name).mttf, extra(b.name).mttf), 1, "сут")}
+            {metric("КТГ", extra(a.name).ktg, extra(b.name).ktg, delta(extra(a.name).ktg, extra(b.name).ktg), 2, "%")}
+            {metric("КИО", extra(a.name).kio, extra(b.name).kio, delta(extra(a.name).kio, extra(b.name).kio), 2, "%")}
+          </tbody>
+        </table>
+        <p className="small muted mt-3">MTBF, MTTR, MTTF, КТГ и КИО считаются только для уровня «агрегат» (баланс фонда времени раздела 1.3).</p>
       </div>
     </div>
   );
