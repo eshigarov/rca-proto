@@ -1,4 +1,8 @@
 import data from "../data/kpe-views.json";
+import aggKpi from "../data/agg-kpi.json";
+
+/** худшие по КТГ агрегаты (файл уже отсортирован по КТГ) */
+const aggWorst = (aggKpi as any[]).slice(0, 22);
 const k = data.kpi;
 const months = data.months as Array<{ ym: string; ktg: number; kg: number; kio: number; ut: number; uo: number; pt: number; pchr: number }>;
 const fmt = (n: number, d = 0) => n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -64,6 +68,55 @@ export default function KpeMonth() {
             <tr key={m.ym}><td><b>{m.ym}</b></td><td style={{ textAlign: "right" }}>{fmt(m.ktg, 1)}</td><td style={{ textAlign: "right" }}>{fmt(m.kg, 1)}</td><td style={{ textAlign: "right" }}>{fmt(m.kio, 1)}</td><td style={{ textAlign: "right" }}>{fmt(m.pt)}</td><td style={{ textAlign: "right" }}>{fmt(m.ut)}</td><td style={{ textAlign: "right" }}>{fmt(m.uo)}</td></tr>
           ))}</tbody>
         </table>
+      </div>
+
+      <div className="grid2">
+        <div className="card pad">
+          <p className="mono mb-2">1.3.3 · КТГ и КИО по агрегатам</p>
+          <p className="small muted mb-2">сортировка по КТГ, худшие сверху</p>
+          {aggWorst.map((a: any) => (
+            <div key={a.name} style={{ marginBottom: 6 }}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.name}</span>
+                <b className="mono">{fmt(a.ktg, 1)} %</b>
+              </div>
+              <div style={{ height: 3, background: "var(--color-line)", marginTop: 3 }}>
+                <div style={{ height: 3, width: a.ktg + "%", background: "var(--color-ink)" }} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="card pad">
+          <p className="mono mb-2">1.3.4 · КГ по агрегатам</p>
+          <p className="small muted mb-2">остаток до 100 % — потери номинального времени по категориям СГОК</p>
+          {aggWorst.map((a: any) => {
+            const lossTechUn = (a.techUn / a.cal) * 100;
+            const lossOther = ((a.tehnolUn + a.org) / a.cal) * 100;
+            const lossTehnolPl = (a.tehnolPl / a.cal) * 100;
+            const lossTechPl = ((a.techPl - a.ppr) / a.cal) * 100;
+            const rest = Math.max(0, 100 - a.kg - lossTechUn - lossOther - lossTehnolPl - lossTechPl);
+            return (
+              <div key={a.name} style={{ marginBottom: 7 }}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.name}</span>
+                  <b className="mono">{fmt(a.kg, 1)} %</b>
+                </div>
+                <div className="flex" style={{ height: 5, marginTop: 3, background: "var(--color-line)" }}>
+                  <i style={{ width: a.kg + "%", background: "var(--color-ink)" }} />
+                  <i style={{ width: lossTechUn + "%", background: "#c2410c" }} />
+                  <i style={{ width: lossOther + "%", background: "#e3b04b" }} />
+                  <i style={{ width: lossTehnolPl + "%", background: "#9aa0a6" }} />
+                  <i style={{ width: lossTechPl + "%", background: "#c9c4b8" }} />
+                  <i style={{ width: rest + "%", background: "#efeee9" }} />
+                </div>
+              </div>
+            );
+          })}
+          <div className="flex flex-wrap gap-2 mt-2 small muted">
+            <span>■ КГ</span><span style={{ color: "#c2410c" }}>■ Твн. технич</span><span style={{ color: "#e3b04b" }}>■ Твн прочие</span>
+            <span style={{ color: "#9aa0a6" }}>■ Тпл. технол без резерва</span><span>■ Тпл. технич вне ППР</span><span>■ требует классификации</span>
+          </div>
+        </div>
       </div>
     </div>
   );
