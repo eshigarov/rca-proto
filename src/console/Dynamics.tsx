@@ -156,7 +156,7 @@ export default function Dynamics() {
             <p className="mono">системные · топ по часам</p>
             {SC.sys.slice(0, 8).map((l: any) => (
               <div key={"s" + l.ag + l.pr + l.sp} className="small" style={{ marginBottom: 4 }}>
-                {l.ag} · {l.pr} <span className="muted">· {num(l.h, 0)} ч · {l.mos} мес.</span>
+                {l.ag} · {l.pr} <span className="muted">· {num(l.h, 0)} ч</span>
               </div>
             ))}
           </div>
@@ -164,7 +164,7 @@ export default function Dynamics() {
             <p className="mono">разовые · топ по часам</p>
             {SC.one.slice(0, 8).map((l: any) => (
               <div key={"o" + l.ag + l.pr + l.sp} className="small" style={{ marginBottom: 4 }}>
-                {l.ag} · {l.pr} <span className="muted">· {num(l.h, 1)} ч · {l.mos} мес.</span>
+                {l.ag} · {l.pr} <span className="muted">· {num(l.h, 1)} ч</span>
               </div>
             ))}
           </div>
