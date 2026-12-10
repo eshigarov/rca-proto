@@ -1,11 +1,18 @@
 import { useState } from "react";
 import data from "../data/dynamics.json";
+import agg from "../data/month-agg.json";
+import sysCounts from "../data/sys-counts.json";
+const M = agg.months as string[];
+const ROWS = agg.rows as any[];
+const LINKS = agg.links as any[];
+const maxCell = Math.max(...ROWS.flatMap((r) => r.all), 1);
 
 const fmt = (n: number) => n.toLocaleString("ru-RU");
 const num = (n: number, d = 0) => n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export default function Dynamics() {
   const [mode, setMode] = useState<"hours" | "events">("hours");
+  const [sel, setSel] = useState<string>("");
   const maxH = Math.max(...data.months.map((m) => m.ph + m.uh));
   const maxN = Math.max(...data.months.map((m) => m.pn + m.un));
   const max = mode === "hours" ? maxH : maxN;
@@ -89,6 +96,99 @@ export default function Dynamics() {
             <td style={{ textAlign: "right" }}><b>{Math.round((data.unplannedH / data.totalH) * 100)} %</b></td>
           </tr></tfoot>
         </table>
+      </div>
+      <div className="card pad overflow-x-auto">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="mono">2.3.3 · Тепловая карта: оборудование × месяцы</p>
+          <span className="small muted">часы простоя · ось: агрегат · строк: {ROWS.length} · клик по строке — динамика ниже</span>
+        </div>
+        <table className="t mt-2" style={{ fontSize: 10 }}>
+          <thead><tr><th style={{ textAlign: "left" }}>Агрегат</th>
+            {M.map((m) => <th key={m} style={{ textAlign: "center", fontSize: 9 }}>{m.slice(2).replace("-", ".")}</th>)}
+            <th style={{ textAlign: "right" }}>Итого</th></tr></thead>
+          <tbody>{ROWS.map((r) => (
+            <tr key={r.agg} onClick={() => setSel(r.agg === sel ? "" : r.agg)} style={{ cursor: "pointer", background: r.agg === sel ? "#f4f2ec" : undefined }}>
+              <td style={{ whiteSpace: "nowrap", fontSize: 11 }}>{r.agg}</td>
+              {r.all.map((v: number, i: number) => (
+                <td key={i} title={r.agg + " · " + M[i] + ": " + num(v, 1) + " ч"}
+                  style={{ textAlign: "center", background: "rgba(255,90,31," + (v / maxCell) * 0.9 + ")", color: v / maxCell > 0.55 ? "#fff" : undefined }}>
+                  {v ? Math.round(v) : ""}
+                </td>
+              ))}
+              <td style={{ textAlign: "right" }}><b>{num(r.total, 0)}</b></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+
+      <div className="card pad">
+        <p className="mono mb-2">2.3.4 · ТОП простоев по узлам</p>
+        <p className="small muted mb-2">связка «узел + причина» · сравнение последнего месяца с предыдущим</p>
+        {LINKS.slice(0, 10).map((l) => {
+          const last = l.series[l.series.length - 1], prev = l.series[l.series.length - 2] || 0;
+          const d = last - prev;
+          return (
+            <div key={l.agg + l.cause} style={{ marginBottom: 7 }}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.agg} · {l.cause}</span>
+                <span className="mono small"><b>{num(l.total, 0)}</b> ч · {l.n} соб. · Δ {d > 0 ? "+" : ""}{num(d, 0)}</span>
+              </div>
+              <div style={{ height: 3, background: "var(--color-line)", marginTop: 3 }}>
+                <div style={{ height: 3, width: (l.total / LINKS[0].total) * 100 + "%", background: "var(--color-acid)" }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="card pad">
+        <p className="mono mb-2">2.3.6 · Системные и разовые: по узлам и месяцам</p>
+        <p className="small muted mb-2">с системной причиной {(sysCounts as any).systemic} · разовых {(sysCounts as any).oneOff} · показано 12 мес. из {M.length}</p>
+        <div className="grid2">
+          <div>
+            <p className="mono">системные (повторяются)</p>
+            {LINKS.filter((l) => l.n >= 3).slice(0, 6).map((l) => (
+              <div key={"s" + l.agg + l.cause} className="small" style={{ marginBottom: 4 }}>
+                {l.agg} · {l.cause} <span className="muted">· {l.n} соб. · {num(l.total, 0)} ч</span>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mono">разовые</p>
+            {LINKS.filter((l) => l.n === 1).slice(0, 6).map((l) => (
+              <div key={"o" + l.agg + l.cause} className="small" style={{ marginBottom: 4 }}>
+                {l.agg} · {l.cause} <span className="muted">· {num(l.total, 1)} ч</span>
+              </div>
+            ))}
+            {LINKS.filter((l) => l.n === 1).length === 0 && <p className="small muted">в топе нет разовых</p>}
+          </div>
+        </div>
+      </div>
+
+      <div className="card pad">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="mono">2.3.7 · Динамика по выбранной строке</p>
+          <button className="btn btn-xs btn-ghost" onClick={() => setSel("")}>Скрыть</button>
+        </div>
+        {!sel && <p className="small muted mt-2">Выберите строку в тепловой карте 2.3.3.</p>}
+        {sel && (() => {
+          const r = ROWS.find((x) => x.agg === sel);
+          if (!r) return null;
+          const mx = Math.max(1, ...r.all);
+          return (
+            <div className="mt-2">
+              <p className="small muted">{sel} · {num(r.total, 0)} ч за период</p>
+              <div className="flex items-end gap-1" style={{ height: 90 }}>
+                {r.all.map((v: number, i: number) => (
+                  <div key={i} title={M[i] + ": " + num(v, 1) + " ч"} style={{ flex: 1, height: Math.max(2, (v / mx) * 90) + "px", background: "var(--color-acid)" }} />
+                ))}
+              </div>
+              <div className="flex gap-1 small muted mt-1">
+                {r.all.map((_: number, i: number) => <span key={i} style={{ flex: 1, textAlign: "center", fontSize: 9 }}>{i % 3 === 0 ? M[i].slice(2).replace("-", ".") : ""}</span>)}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
