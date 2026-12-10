@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
 import data from "../data/chains.json";
+import extra from "../data/chains-extra.json";
+const PARENTS = (extra as any).parents as any[];
+const REGISTRY = (extra as any).registry as any[];
 
 const fmt = (n: number, d = 0) => n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
 const CAT_LABEL: Record<string, string> = {
@@ -109,6 +112,40 @@ export default function Chains() {
           </table>
           {rows.length === 0 && <p className="small muted mt-2">Нет строк под фильтром.</p>}
         </div>
+      </div>
+
+      <div className="card pad overflow-x-auto">
+        <p className="mono mb-2">2.2.2 · Родительские простои</p>
+        <p className="small muted mb-2">первопричины, на которые «повешены» зависимые остановки</p>
+        <table className="t">
+          <thead><tr><th>Родительский узел</th><th>Причина-первопричина</th><th>Звено</th><th style={{ textAlign: "right" }}>Зависимых, ч</th><th style={{ textAlign: "right" }}>Записей</th></tr></thead>
+          <tbody>{PARENTS.map((p, i) => (
+            <tr key={i}>
+              <td>{p.unit}</td>
+              <td>{p.cause}</td>
+              <td className="muted">{stageName(p.stage)}</td>
+              <td style={{ textAlign: "right" }}><b>{fmt(p.h)}</b></td>
+              <td style={{ textAlign: "right" }}>{fmt(p.n)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+
+      <div className="card pad overflow-x-auto">
+        <p className="mono mb-2">2.2.3 · Реестр по агрегатам ЦД: причины и даты</p>
+        <p className="small muted mb-2">36 агрегатов ЦД · часы, записи, период и топ-3 причины</p>
+        <table className="t">
+          <thead><tr><th>Агрегат</th><th style={{ textAlign: "right" }}>Часы</th><th style={{ textAlign: "right" }}>Записей</th><th>Период</th><th>Топ-3 причины</th></tr></thead>
+          <tbody>{REGISTRY.map((r, i) => (
+            <tr key={i}>
+              <td>{r.agg}</td>
+              <td style={{ textAlign: "right" }}>{fmt(r.h, 1)}</td>
+              <td style={{ textAlign: "right" }}>{fmt(r.n)}</td>
+              <td className="mono small">{r.first.split("-").reverse().join(".")} — {r.last.split("-").reverse().join(".")}</td>
+              <td className="small">{r.top.map((c: any) => c.cause + " — " + fmt(c.h) + " ч").join(" · ")}</td>
+            </tr>
+          ))}</tbody>
+        </table>
       </div>
     </div>
   );

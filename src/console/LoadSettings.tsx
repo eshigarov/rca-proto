@@ -53,13 +53,83 @@ export default function LoadSettings() {
         </div>
       </div>
 
+      <div className="card pad overflow-x-auto">
+        <p className="mono mb-2">4.2.2 · Состав текущего набора данных</p>
+        <table className="t">
+          <thead><tr><th>Набор</th><th>Файл</th><th style={{ textAlign: "right" }}>Записей</th><th style={{ textAlign: "right" }}>Заменено дней</th></tr></thead>
+          <tbody>
+            <tr><td>СПЭП · дробление</td><td className="mono">rca-v3.31.html (встроенные данные)</td><td style={{ textAlign: "right" }}>211 185</td><td style={{ textAlign: "right" }}>0</td></tr>
+            <tr><td>ККД · суточный ряд</td><td className="mono">встроенный ряд</td><td style={{ textAlign: "right" }}>638 × 2</td><td style={{ textAlign: "right" }}>0</td></tr>
+            <tr><td>Бункеры · уровни</td><td className="mono">встроенный ряд</td><td style={{ textAlign: "right" }}>8 736</td><td style={{ textAlign: "right" }}>0</td></tr>
+            <tr><td>ОФ · мельницы и ВПВД</td><td className="mono">встроенный ряд</td><td style={{ textAlign: "right" }}>9 995</td><td style={{ textAlign: "right" }}>0</td></tr>
+            <tr><td>Книга RCA</td><td className="mono">Шаблон RCA.xlsx + 3 разбора</td><td style={{ textAlign: "right" }}>3</td><td style={{ textAlign: "right" }}>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div className="card pad">
-        <p className="mono mb-2">настройки</p>
+        <p className="mono mb-2">4.2.3 · Настройки расчёта</p>
         <div className="grid2">
-          <label className="block"><span className="small muted">Допуск на стык кусков одного простоя, мин</span><input className="inp mt-1" type="number" value={gap} onChange={(e) => setGap(Number(e.target.value))} /></label>
-          <label className="block"><span className="small muted">Минимальная уверенность связи</span><input className="inp mt-1" type="number" defaultValue={0.5} step={0.05} /></label>
+          <label className="block"><span className="small muted">Допуск на стык кусков одного простоя, мин</span>
+            <input className="inp mt-1" type="number" value={gap} onChange={(e) => setGap(Number(e.target.value))} />
+          </label>
+          <label className="block"><span className="small muted">Порог «хорошо» по КГ, %</span>
+            <input className="inp mt-1" type="number" defaultValue={90} />
+          </label>
+          <label className="block"><span className="small muted">Порог «внимание» по КГ, %</span>
+            <input className="inp mt-1" type="number" defaultValue={80} />
+          </label>
+          <label className="block"><span className="small muted">Режим события</span>
+            <select className="inp mt-1" defaultValue="glue"><option value="glue">склеенное событие</option><option value="row">запись СПЭП</option></select>
+          </label>
         </div>
         <p className="small muted mt-2">Смена допуска пересобирает склеенную модель; суммарные часы простоя не зависят от допуска.</p>
+      </div>
+
+      <div className="card pad">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="mono">4.2.4 · Резервные копии набора данных</p>
+            <p className="small muted mt-1">хранилище пусто</p>
+          </div>
+          <button className="btn btn-xs btn-ghost" onClick={() => alert("Резервное копирование в прототипе отключено")}>Создать копию</button>
+        </div>
+      </div>
+
+      <div className="card pad overflow-x-auto">
+        <p className="mono mb-2">4.2.5 · Целевые значения показателей</p>
+        <p className="small muted mb-2">переопределено вручную: 0 из 26</p>
+        <table className="t">
+          <thead><tr><th>Показатель</th><th style={{ textAlign: "right" }}>Цель</th><th>Источник</th></tr></thead>
+          <tbody>
+            <tr><td>КТГ · техническая готовность</td><td style={{ textAlign: "right" }}>85,5 %</td><td className="muted">бюджет 2026 · КСМД</td></tr>
+            <tr><td>КГ · готовность к работе</td><td style={{ textAlign: "right" }}>86,8 %</td><td className="muted">бюджет 2026 · КСМД</td></tr>
+            <tr><td>КИО · использование</td><td style={{ textAlign: "right" }}>75,7 %</td><td className="muted">бюджет 2026 · КСМД</td></tr>
+            <tr><td>Часы отказов за период</td><td style={{ textAlign: "right" }}>8 664 ч</td><td className="muted">бюджет 2026 · СД + МД</td></tr>
+            <tr><td>КИО ККД</td><td style={{ textAlign: "right" }}>72,4 %</td><td className="muted">реестр 4.2.5 · ККД</td></tr>
+          </tbody>
+        </table>
+        <p className="small muted mt-2">Остальные 21 показатель цели не заданы — считаются по базе «среднее за весь набор данных».</p>
+      </div>
+
+      <div className="card pad">
+        <p className="mono mb-2">4.2.6 · Палитра графиков</p>
+        <div className="flex flex-wrap gap-2">
+          {["#0b0b0c", "#ff5a1f", "#2b4bff", "#c2410c", "#e3b04b", "#9aa0a6", "#c9c4b8", "#efeee9"].map((c) => (
+            <span key={c} title={c} style={{ width: 32, height: 22, background: c, border: "1px solid var(--color-line)" }} />
+          ))}
+        </div>
+        <p className="small muted mt-2">Цвета серий: КТГ · КГ · КИО · внеплановые · плановые · прочие · нейтраль · фон.</p>
+      </div>
+
+      <div className="card pad">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="mono">4.2.7 · Корпоративный шаблон PowerPoint</p>
+            <p className="small muted mt-1">экспорт раздела 1.2 в презентацию · в прототипе отключён</p>
+          </div>
+          <button className="btn btn-xs btn-ghost" onClick={() => alert("Экспорт в PowerPoint в прототипе отключён")}>Выгрузить .pptx</button>
+        </div>
       </div>
 
       <details className="card pad">
