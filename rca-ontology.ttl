@@ -1,0 +1,306 @@
+@prefix rca:  <https://eshigarov.github.io/rca-proto/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+<https://eshigarov.github.io/rca-proto/ontology> a owl:Ontology ;
+  dct:title "Онтология простоев ОФ (Кортекс · RCA)"@ru ;
+  dct:description "Модель знаний о простоях обогатительной фабрики: оборудование, события, цепочки, причины, разборы, мероприятия и память агента."@ru ;
+  dct:created "2026-12-13"^^xsd:date ;
+  dct:rights "Внутренний прототип. Модель описана по данным выгрузки СПЭП."@ru ;
+  rdfs:seeAlso "ISO 14224:2016 (надёжность и ТО)", "ISA-95 / IEC 62264 (иерархия)", "MIMOSA CCOM (O&M)", "IOF / BFO (верхний уровень)" .
+
+############################################################
+# Классы
+############################################################
+
+rca:Organization a owl:Class ; rdfs:label "Предприятие"@ru ;
+  rdfs:comment "Периметр данных: площадка, часовой пояс, границы выгрузки."@ru ;
+  dct:source "ISA-95: Enterprise" .
+
+rca:Zone a owl:Class ; rdfs:label "Зона ответственности"@ru ;
+  rdfs:comment "Внешняя или внутренняя зона: ЦЖДТ, РУ, ОФ, ККД, тракты, СД, МД."@ru ;
+  dct:source "ISA-95: Area / Work Center" .
+
+rca:Aggregate a owl:Class ; rdfs:label "Агрегат"@ru ;
+  rdfs:comment "Технологический агрегат: линия дробления, КД, СМ, конвейер, мельница, ВПВД."@ru ;
+  dct:source "ISA-95: Work Unit" .
+
+rca:Machine a owl:Class ; rdfs:label "Машина"@ru ;
+  rdfs:comment "Единица оборудования внутри агрегата (дробилка, грохот, питатель)."@ru ;
+  dct:source "ISO 14224: equipment unit" .
+
+rca:Mechanism a owl:Class ; rdfs:label "Механизм"@ru ;
+  rdfs:comment "Узел или механизм машины: базовые узлы, привод, виброузел."@ru ;
+  dct:source "ISO 14224: maintainable item" .
+
+rca:DowntimeRecord a owl:Class ; rdfs:label "Запись простоя"@ru ;
+  rdfs:comment "Сырая строка выгрузки СПЭП. Не редактируется, хранит pid."@ru .
+
+rca:DowntimeEvent a owl:Class ; rdfs:label "Событие простоя"@ru ;
+  rdfs:comment "Склеенная запись: интервал, часы, объект, причина. Единица анализа."@ru ;
+  dct:source "ISO 14224: failure event" .
+
+rca:MaintenancePlan a owl:Class ; rdfs:label "ППР · наряд"@ru ;
+  rdfs:comment "Плановое окно работ. Наложение на событие делает причину плановой."@ru .
+
+rca:ChainLink a owl:Class ; rdfs:label "Связь · цепочка"@ru ;
+  rdfs:comment "Выведенная движком причинная связь родитель → зависимый с методом и уверенностью."@ru .
+
+rca:Episode a owl:Class ; rdfs:label "Эпизод"@ru ;
+  rdfs:comment "Событие-источник и все его зависимые за день; агрегат расчёта часов ЦД."@ru .
+
+rca:CauseCSE a owl:Class ; rdfs:label "Причина СПЭП"@ru ;
+  rdfs:comment "Значение поля «Причина»: справочник 153 записи."@ru ;
+  dct:source "ISO 14224: failure mode (адаптировано)" .
+
+rca:DetailedCause a owl:Class ; rdfs:label "Детальная причина"@ru ;
+  rdfs:comment "Разбор «узел → признак → дефект» из поля «Детальная причина»."@ru ;
+  dct:source "ISO 14224: failure mechanism / cause" .
+
+rca:SystemCause a owl:Class ; rdfs:label "Системная причина"@ru ;
+  rdfs:comment "Организационная первопричина: регламент, персонал, ТМЦ, планирование."@ru .
+
+rca:RCAReview a owl:Class ; rdfs:label "Разбор RCA"@ru ;
+  rdfs:comment "Разбор события: 5 почему, 6М, участники, вывод."@ru .
+
+rca:Action a owl:Class ; rdfs:label "Мероприятие"@ru ;
+  rdfs:comment "План/факт работ по выводу разбора, ответственный, эффект."@ru .
+
+rca:Effect a owl:Class ; rdfs:label "Эффект"@ru ;
+  rdfs:comment "Снятые часы простоя: период до/после, подтверждение."@ru .
+
+rca:MemoryEntry a owl:Class ; rdfs:label "Память L4"@ru ;
+  rdfs:comment "Подтверждённое человеком знание с provenance. Догадки агента сюда не попадают."@ru .
+
+rca:Report a owl:Class ; rdfs:label "Сводка · брифинг"@ru ;
+  rdfs:comment "Ответ агента со ссылками на записи и confidence."@ru .
+
+############################################################
+# Свойства объекта
+############################################################
+
+rca:hasZone a owl:ObjectProperty ; rdfs:label "имеет зону"@ru ;
+  rdfs:domain rca:Organization ; rdfs:range rca:Zone .
+
+rca:hasAggregate a owl:ObjectProperty ; rdfs:label "имеет агрегат"@ru ;
+  rdfs:domain rca:Zone ; rdfs:range rca:Aggregate .
+
+rca:hasMachine a owl:ObjectProperty ; rdfs:label "имеет машину"@ru ;
+  rdfs:domain rca:Aggregate ; rdfs:range rca:Machine .
+
+rca:hasMechanism a owl:ObjectProperty ; rdfs:label "имеет механизм"@ru ;
+  rdfs:domain rca:Machine ; rdfs:range rca:Mechanism .
+
+rca:recordedAs a owl:ObjectProperty ; rdfs:label "зафиксировано как"@ru ;
+  rdfs:domain rca:DowntimeRecord ; rdfs:range rca:DowntimeEvent ;
+  owl:inverseOf rca:hasSourceRecord .
+
+rca:hasSourceRecord a owl:ObjectProperty ; rdfs:label "имеет исходную запись"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:DowntimeRecord ;
+  owl:inverseOf rca:recordedAs .
+
+rca:atAggregate a owl:ObjectProperty ; rdfs:label "на агрегате"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:Aggregate .
+
+rca:atZone a owl:ObjectProperty ; rdfs:label "в зоне"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:Zone .
+
+rca:atMachine a owl:ObjectProperty ; rdfs:label "на машине"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:Machine .
+
+rca:atMechanism a owl:ObjectProperty ; rdfs:label "на механизме"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:Mechanism .
+
+rca:classifiedAs a owl:ObjectProperty ; rdfs:label "классифицировано как"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:CauseCSE .
+
+rca:hasDetailedCause a owl:ObjectProperty ; rdfs:label "детальная причина"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:DetailedCause .
+
+rca:hasSystemCause a owl:ObjectProperty ; rdfs:label "системная причина"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:SystemCause .
+
+rca:parentEvent a owl:ObjectProperty ; rdfs:label "родитель связи"@ru ;
+  rdfs:domain rca:ChainLink ; rdfs:range rca:DowntimeEvent .
+
+rca:dependentEvent a owl:ObjectProperty ; rdfs:label "зависимый связи"@ru ;
+  rdfs:domain rca:ChainLink ; rdfs:range rca:DowntimeEvent .
+
+rca:chainLink a owl:ObjectProperty ; rdfs:label "связь события"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:ChainLink ;
+  owl:inverseOf rca:linkOfEvent .
+
+rca:linkOfEvent a owl:ObjectProperty ; rdfs:label "связь относится к событию"@ru ;
+  rdfs:domain rca:ChainLink ; rdfs:range rca:DowntimeEvent ;
+  owl:inverseOf rca:chainLink .
+
+rca:groupedInto a owl:ObjectProperty ; rdfs:label "входит в эпизод"@ru ;
+  rdfs:domain rca:ChainLink ; rdfs:range rca:Episode ;
+  owl:inverseOf rca:hasLink .
+
+rca:hasLink a owl:ObjectProperty ; rdfs:label "содержит связь"@ru ;
+  rdfs:domain rca:Episode ; rdfs:range rca:ChainLink ;
+  owl:inverseOf rca:groupedInto .
+
+rca:plannedFor a owl:ObjectProperty ; rdfs:label "план на агрегат"@ru ;
+  rdfs:domain rca:MaintenancePlan ; rdfs:range rca:Aggregate .
+
+rca:overlapsEvent a owl:ObjectProperty ; rdfs:label "накладывается на событие"@ru ;
+  rdfs:domain rca:MaintenancePlan ; rdfs:range rca:DowntimeEvent .
+
+rca:basisFor a owl:ObjectProperty ; rdfs:label "основание разбора"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range rca:RCAReview ;
+  owl:inverseOf rca:reviewsEvent .
+
+rca:reviewsEvent a owl:ObjectProperty ; rdfs:label "разбирает событие"@ru ;
+  rdfs:domain rca:RCAReview ; rdfs:range rca:DowntimeEvent ;
+  owl:inverseOf rca:basisFor .
+
+rca:generates a owl:ObjectProperty ; rdfs:label "порождает мероприятие"@ru ;
+  rdfs:domain rca:RCAReview ; rdfs:range rca:Action ;
+  owl:inverseOf rca:fromReview .
+
+rca:fromReview a owl:ObjectProperty ; rdfs:label "из разбора"@ru ;
+  rdfs:domain rca:Action ; rdfs:range rca:RCAReview ;
+  owl:inverseOf rca:generates .
+
+rca:hasEffect a owl:ObjectProperty ; rdfs:label "имеет эффект"@ru ;
+  rdfs:domain rca:Action ; rdfs:range rca:Effect .
+
+rca:confirms a owl:ObjectProperty ; rdfs:label "подтверждает знание"@ru ;
+  rdfs:domain rca:RCAReview ; rdfs:range rca:MemoryEntry .
+
+rca:informs a owl:ObjectProperty ; rdfs:label "используется в сводке"@ru ;
+  rdfs:domain rca:MemoryEntry ; rdfs:range rca:Report .
+
+rca:rootOf a owl:ObjectProperty ; rdfs:label "корень эпизода"@ru ;
+  rdfs:domain rca:Episode ; rdfs:range rca:DowntimeEvent .
+
+############################################################
+# Свойства данных
+############################################################
+
+rca:pid a owl:DatatypeProperty ; rdfs:label "идентификатор записи"@ru ;
+  rdfs:domain rca:DowntimeRecord ; rdfs:range xsd:string .
+
+rca:hours a owl:DatatypeProperty ; rdfs:label "часы простоя"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range xsd:decimal .
+
+rca:startedAt a owl:DatatypeProperty ; rdfs:label "начало"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range xsd:dateTime .
+
+rca:endedAt a owl:DatatypeProperty ; rdfs:label "конец"@ru ;
+  rdfs:domain rca:DowntimeEvent ; rdfs:range xsd:dateTime .
+
+rca:method a owl:DatatypeProperty ; rdfs:label "метод вывода"@ru ;
+  rdfs:domain rca:ChainLink ; rdfs:range xsd:string .
+
+rca:confidence a owl:DatatypeProperty ; rdfs:label "уверенность"@ru ;
+  rdfs:domain rca:ChainLink ; rdfs:range xsd:decimal .
+
+rca:direction a owl:DatatypeProperty ; rdfs:label "направление влияния"@ru ;
+  rdfs:domain rca:ChainLink ; rdfs:range xsd:string .
+
+rca:episodeDate a owl:DatatypeProperty ; rdfs:label "дата эпизода"@ru ;
+  rdfs:domain rca:Episode ; rdfs:range xsd:dateTime .
+
+rca:episodeHours a owl:DatatypeProperty ; rdfs:label "часы эпизода"@ru ;
+  rdfs:domain rca:Episode ; rdfs:range xsd:decimal .
+
+rca:episodeEvents a owl:DatatypeProperty ; rdfs:label "число событий"@ru ;
+  rdfs:domain rca:Episode ; rdfs:range xsd:integer .
+
+rca:status a owl:DatatypeProperty ; rdfs:label "статус"@ru ;
+  rdfs:domain rca:RCAReview ; rdfs:range xsd:string .
+
+rca:provenance a owl:DatatypeProperty ; rdfs:label "происхождение"@ru ;
+  rdfs:domain rca:MemoryEntry ; rdfs:range xsd:string .
+
+############################################################
+# Ограничения
+############################################################
+
+rca:ChainLink rdfs:subClassOf [
+  a owl:Restriction ; owl:onProperty rca:parentEvent ; owl:cardinality "1"^^xsd:nonNegativeInteger
+] , [
+  a owl:Restriction ; owl:onProperty rca:dependentEvent ; owl:cardinality "1"^^xsd:nonNegativeInteger
+] .
+
+rca:DowntimeEvent rdfs:subClassOf [
+  a owl:Restriction ; owl:onProperty rca:atAggregate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger
+] .
+
+rca:RCAReview rdfs:subClassOf [
+  a owl:Restriction ; owl:onProperty rca:reviewsEvent ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass rca:DowntimeEvent
+] .
+
+############################################################
+# Пример наполнения: реальные записи
+############################################################
+
+rca:org-kk a rca:Organization ; rdfs:label "Площадка КК"@ru ; rca:hasZone rca:zone-of .
+rca:zone-of a rca:Zone ; rdfs:label "ОФ"@ru .
+rca:zone-zhdt a rca:Zone ; rdfs:label "ЦЖДТ"@ru .
+rca:agg-kd2 a rca:Aggregate ; rdfs:label "Линия дробления КД 2"@ru ;
+  rca:hasMachine rca:machine-ch880 .
+
+rca:machine-ch880 a rca:Machine ; rdfs:label "Дробилка Sandvik CH 880 EEF №11"@ru ;
+  rca:hasMechanism rca:mech-base .
+rca:mech-base a rca:Mechanism ; rdfs:label "Базовое рабочее оборудование"@ru .
+
+rca:cse-bearing-fail a rca:CauseCSE ; rdfs:label "Неисправность базовых узлов дробилки"@ru .
+rca:dpr-bearing-unit a rca:DetailedCause ; rdfs:label "Подшипниковый узел · перепад температуры · дефект подшипника"@ru .
+rca:spr-personnel a rca:SystemCause ; rdfs:label "Ошибка персонала (непреднамеренная)"@ru .
+
+rca:event-12915592 a rca:DowntimeEvent ;
+  rdfs:label "Событие 8,00 ч · 01.02.2024"@ru ;
+  rca:hours 8.00 ;
+  rca:startedAt "2024-02-01T08:00:00Z"^^xsd:dateTime ;
+  rca:endedAt "2024-02-01T16:00:00Z"^^xsd:dateTime ;
+  rca:atAggregate rca:agg-kd2 ;
+  rca:atMachine rca:machine-ch880 ;
+  rca:atMechanism rca:mech-base ;
+  rca:classifiedAs rca:cse-bearing-fail ;
+  rca:hasDetailedCause rca:dpr-bearing-unit ;
+  rca:hasSystemCause rca:spr-personnel .
+
+rca:ep-2024-02-01 a rca:Episode ;
+  rdfs:label "Эпизод 01.02.2024"@ru ;
+  rca:episodeDate "2024-02-01T00:00:00Z"^^xsd:dateTime ;
+  rca:episodeHours 8.00 ;
+  rca:episodeEvents 1 ;
+  rca:rootOf rca:event-12915592 .
+
+rca:cse-ore-absence a rca:CauseCSE ; rdfs:label "Отсутствие руды"@ru .
+
+rca:event-11563316 a rca:DowntimeEvent ;
+  rdfs:label "Событие 0,53 ч · 23.06.2023"@ru ;
+  rca:hours 0.53 ;
+  rca:startedAt "2023-06-23T11:52:00Z"^^xsd:dateTime ;
+  rca:endedAt "2023-06-23T12:24:00Z"^^xsd:dateTime ;
+  rca:atAggregate rca:agg-kd2 ;
+  rca:classifiedAs rca:cse-ore-absence .
+
+rca:ep-2023-06-23 a rca:Episode ;
+  rdfs:label "Эпизод 23.06.2023 · отсутствие руды"@ru ;
+  rca:episodeDate "2023-06-23T00:00:00Z"^^xsd:dateTime ;
+  rca:episodeHours 7.75 ;
+  rca:episodeEvents 36 ;
+  rca:rootOf rca:event-11563316 ;
+  rca:hasLink rca:link-ore-11563316 .
+
+rca:event-root-zhdt a rca:DowntimeEvent ; rdfs:label "ЦЖДТ · Отсутствие руды (корень)"@ru ; rca:atZone rca:zone-zhdt .
+
+rca:link-ore-11563316 a rca:ChainLink ;
+  rca:parentEvent rca:event-root-zhdt ;
+  rca:dependentEvent rca:event-11563316 ;
+  rca:method "window+scheme" ;
+  rca:confidence 0.6 ;
+  rca:direction "feed" ;
+  rca:groupedInto rca:ep-2023-06-23 .
+
