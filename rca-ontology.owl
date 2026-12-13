@@ -6,12 +6,70 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
 >
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent">
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#groupedInto">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">входит в эпизод</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
+    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#hasLink"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#atAggregate">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">на агрегате</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasAggregate">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">имеет агрегат</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Zone"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Machine">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Событие простоя</rdfs:label>
-    <rdfs:comment xml:lang="ru">Склеенная запись: интервал, часы, объект, причина. Единица анализа.</rdfs:comment>
-    <dct:source>ISO 14224: failure event</dct:source>
-    <rdfs:subClassOf rdf:nodeID="na8399483c35c4384ba0c09127d3b0290b3"/>
+    <rdfs:label xml:lang="ru">Машина</rdfs:label>
+    <rdfs:comment xml:lang="ru">Единица оборудования внутри агрегата (дробилка, грохот, питатель).</rdfs:comment>
+    <dct:source>ISO 14224: equipment unit</dct:source>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n802753ff762c476b8629c9069c948e54b3">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="https://eshigarov.github.io/rca-proto/ontology#atAggregate"/>
+    <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#spr-personnel">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#SystemCause"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdfs:label xml:lang="ru">Ошибка персонала (непреднамеренная)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#episodeHours">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="ru">часы эпизода</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#informs">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">используется в сводке</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MemoryEntry"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Report"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#generates">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">порождает мероприятие</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Action"/>
+    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#fromReview"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#endedAt">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="ru">конец</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#zone-zhdt">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Zone"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdfs:label xml:lang="ru">ЦЖДТ</rdfs:label>
   </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#linkOfEvent">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
@@ -20,23 +78,29 @@
     <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
     <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#chainLink"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#confidence">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">уверенность</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
-    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#overlapsEvent">
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#confirms">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">накладывается на событие</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MaintenancePlan"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:label xml:lang="ru">подтверждает знание</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MemoryEntry"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#rootOf">
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#fromReview">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">корень эпизода</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:label xml:lang="ru">из разбора</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Action"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
+    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#generates"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#MaintenancePlan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">ППР · наряд</rdfs:label>
+    <rdfs:comment xml:lang="ru">Плановое окно работ. Наложение на событие делает причину плановой.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Zone">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Зона ответственности</rdfs:label>
+    <rdfs:comment xml:lang="ru">Внешняя или внутренняя зона: ЦЖДТ, РУ, ОФ, ККД, тракты, СД, МД.</rdfs:comment>
+    <dct:source>ISA-95: Area / Work Center</dct:source>
   </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#event-12915592">
     <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
@@ -52,36 +116,11 @@
     <rca:hasDetailedCause rdf:resource="https://eshigarov.github.io/rca-proto/ontology#dpr-bearing-unit"/>
     <rca:hasSystemCause rdf:resource="https://eshigarov.github.io/rca-proto/ontology#spr-personnel"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#informs">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">используется в сводке</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MemoryEntry"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Report"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#confirms">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">подтверждает знание</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MemoryEntry"/>
-  </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#status">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
     <rdfs:label xml:lang="ru">статус</rdfs:label>
     <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasLink">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">содержит связь</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
-    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#groupedInto"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#dependentEvent">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">зависимый связи</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Mechanism">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
@@ -89,86 +128,27 @@
     <rdfs:comment xml:lang="ru">Узел или механизм машины: базовые узлы, привод, виброузел.</rdfs:comment>
     <dct:source>ISO 14224: maintainable item</dct:source>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#provenance">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">происхождение</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MemoryEntry"/>
-    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#episodeEvents">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">число событий</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
-    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#parentEvent">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">родитель связи</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#basisFor">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">основание разбора</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
-    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#reviewsEvent"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#episodeDate">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">дата эпизода</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
-    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#zone-of">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Zone"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">ОФ</rdfs:label>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#ep-2023-06-23">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">Эпизод 23.06.2023 · отсутствие руды</rdfs:label>
-    <rca:episodeDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2023-06-23T00:00:00+00:00</rca:episodeDate>
-    <rca:episodeHours rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">7.75</rca:episodeHours>
-    <rca:episodeEvents rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">36</rca:episodeEvents>
-    <rca:rootOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#event-11563316"/>
-    <rca:hasLink rdf:resource="https://eshigarov.github.io/rca-proto/ontology#link-ore-11563316"/>
-  </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#machine-ch880">
     <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Machine"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdfs:label xml:lang="ru">Дробилка Sandvik CH 880 EEF №11</rdfs:label>
     <rca:hasMechanism rdf:resource="https://eshigarov.github.io/rca-proto/ontology#mech-base"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasZone">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">имеет зону</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Organization"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Zone"/>
-  </rdf:Description>
-  <rdf:Description rdf:nodeID="na8399483c35c4384ba0c09127d3b0290b3">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
-    <owl:onProperty rdf:resource="https://eshigarov.github.io/rca-proto/ontology#atAggregate"/>
-    <owl:maxCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxCardinality>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Organization">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Предприятие</rdfs:label>
-    <rdfs:comment xml:lang="ru">Периметр данных: площадка, часовой пояс, границы выгрузки.</rdfs:comment>
-    <dct:source>ISA-95: Enterprise</dct:source>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#dpr-bearing-unit">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DetailedCause"/>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#event-11563316">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">Подшипниковый узел · перепад температуры · дефект подшипника</rdfs:label>
+    <rdfs:label xml:lang="ru">Событие 0,53 ч · 23.06.2023</rdfs:label>
+    <rca:hours rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.53</rca:hours>
+    <rca:startedAt rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2023-06-23T11:52:00+00:00</rca:startedAt>
+    <rca:endedAt rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2023-06-23T12:24:00+00:00</rca:endedAt>
+    <rca:atAggregate rdf:resource="https://eshigarov.github.io/rca-proto/ontology#agg-kd2"/>
+    <rca:classifiedAs rdf:resource="https://eshigarov.github.io/rca-proto/ontology#cse-ore-absence"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#fromReview">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">из разбора</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Action"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
-    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#generates"/>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#RCAReview">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Разбор RCA</rdfs:label>
+    <rdfs:comment xml:lang="ru">Разбор события: 5 почему, 6М, участники, вывод.</rdfs:comment>
+    <rdfs:subClassOf rdf:nodeID="n802753ff762c476b8629c9069c948e54b4"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
@@ -181,6 +161,201 @@
     <rdfs:seeAlso>MIMOSA CCOM (O&amp;M)</rdfs:seeAlso>
     <rdfs:seeAlso>IOF / BFO (верхний уровень)</rdfs:seeAlso>
   </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#provenance">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="ru">происхождение</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MemoryEntry"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n802753ff762c476b8629c9069c948e54b1">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="https://eshigarov.github.io/rca-proto/ontology#parentEvent"/>
+    <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#startedAt">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="ru">начало</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasMachine">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">имеет машину</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Machine"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#basisFor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">основание разбора</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
+    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#reviewsEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Aggregate">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Агрегат</rdfs:label>
+    <rdfs:comment xml:lang="ru">Технологический агрегат: линия дробления, КД, СМ, конвейер, мельница, ВПВД.</rdfs:comment>
+    <dct:source>ISA-95: Work Unit</dct:source>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#DowntimeRecord">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Запись простоя</rdfs:label>
+    <rdfs:comment xml:lang="ru">Сырая строка выгрузки СПЭП. Не редактируется, хранит pid.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#atMachine">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">на машине</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Machine"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#dependentEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">зависимый связи</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#overlapsEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">накладывается на событие</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MaintenancePlan"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasZone">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">имеет зону</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Organization"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Zone"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Событие простоя</rdfs:label>
+    <rdfs:comment xml:lang="ru">Склеенная запись: интервал, часы, объект, причина. Единица анализа.</rdfs:comment>
+    <dct:source>ISO 14224: failure event</dct:source>
+    <rdfs:subClassOf rdf:nodeID="n802753ff762c476b8629c9069c948e54b3"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#ep-2024-02-01">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdfs:label xml:lang="ru">Эпизод 01.02.2024</rdfs:label>
+    <rca:episodeDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2024-02-01T00:00:00+00:00</rca:episodeDate>
+    <rca:episodeHours rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">8.00</rca:episodeHours>
+    <rca:episodeEvents rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</rca:episodeEvents>
+    <rca:rootOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#event-12915592"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#MemoryEntry">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Память L4</rdfs:label>
+    <rdfs:comment xml:lang="ru">Подтверждённое человеком знание с provenance. Догадки агента сюда не попадают.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#atMechanism">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">на механизме</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Mechanism"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#ep-2023-06-23">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdfs:label xml:lang="ru">Эпизод 23.06.2023 · отсутствие руды</rdfs:label>
+    <rca:episodeDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2023-06-23T00:00:00+00:00</rca:episodeDate>
+    <rca:episodeHours rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">7.75</rca:episodeHours>
+    <rca:episodeEvents rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">36</rca:episodeEvents>
+    <rca:rootOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#event-11563316"/>
+    <rca:hasLink rdf:resource="https://eshigarov.github.io/rca-proto/ontology#link-ore-11563316"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#classifiedAs">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">классифицировано как</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#CauseCSE"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#CauseCSE">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Причина СПЭП</rdfs:label>
+    <rdfs:comment xml:lang="ru">Значение поля «Причина»: справочник 153 записи.</rdfs:comment>
+    <dct:source>ISO 14224: failure mode (адаптировано)</dct:source>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#mech-base">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Mechanism"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdfs:label xml:lang="ru">Базовое рабочее оборудование</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#parentEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">родитель связи</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#link-ore-11563316">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rca:parentEvent rdf:resource="https://eshigarov.github.io/rca-proto/ontology#event-root-zhdt"/>
+    <rca:dependentEvent rdf:resource="https://eshigarov.github.io/rca-proto/ontology#event-11563316"/>
+    <rca:method>window+scheme</rca:method>
+    <rca:confidence rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.6</rca:confidence>
+    <rca:direction>feed</rca:direction>
+    <rca:groupedInto rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ep-2023-06-23"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#episodeEvents">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="ru">число событий</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#plannedFor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">план на агрегат</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MaintenancePlan"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#ChainLink">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Связь · цепочка</rdfs:label>
+    <rdfs:comment xml:lang="ru">Выведенная движком причинная связь родитель → зависимый с методом и уверенностью.</rdfs:comment>
+    <rdfs:subClassOf rdf:nodeID="n802753ff762c476b8629c9069c948e54b1"/>
+    <rdfs:subClassOf rdf:nodeID="n802753ff762c476b8629c9069c948e54b2"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#event-root-zhdt">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdfs:label xml:lang="ru">ЦЖДТ · Отсутствие руды (корень)</rdfs:label>
+    <rca:atZone rdf:resource="https://eshigarov.github.io/rca-proto/ontology#zone-zhdt"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasDetailedCause">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">детальная причина</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DetailedCause"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#episodeDate">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="ru">дата эпизода</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Action">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Мероприятие</rdfs:label>
+    <rdfs:comment xml:lang="ru">План/факт работ по выводу разбора, ответственный, эффект.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#rootOf">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">корень эпизода</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Organization">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Предприятие</rdfs:label>
+    <rdfs:comment xml:lang="ru">Периметр данных: площадка, часовой пояс, границы выгрузки.</rdfs:comment>
+    <dct:source>ISA-95: Enterprise</dct:source>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#agg-kd2">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdfs:label xml:lang="ru">Линия дробления КД 2</rdfs:label>
+    <rca:hasMachine rdf:resource="https://eshigarov.github.io/rca-proto/ontology#machine-ch880"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasMechanism">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
     <rdfs:label xml:lang="ru">имеет механизм</rdfs:label>
@@ -192,109 +367,23 @@
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
     <rdfs:label xml:lang="ru">Отсутствие руды</rdfs:label>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#recordedAs">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">зафиксировано как</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeRecord"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#hasSourceRecord"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Episode">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Эпизод</rdfs:label>
-    <rdfs:comment xml:lang="ru">Событие-источник и все его зависимые за день; агрегат расчёта часов ЦД.</rdfs:comment>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#startedAt">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">начало</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasDetailedCause">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">детальная причина</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DetailedCause"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasEffect">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">имеет эффект</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Action"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Effect"/>
-  </rdf:Description>
-  <rdf:Description rdf:nodeID="na8399483c35c4384ba0c09127d3b0290b2">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
-    <owl:onProperty rdf:resource="https://eshigarov.github.io/rca-proto/ontology#dependentEvent"/>
-    <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#atMechanism">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">на механизме</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Mechanism"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#ChainLink">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Связь · цепочка</rdfs:label>
-    <rdfs:comment xml:lang="ru">Выведенная движком причинная связь родитель → зависимый с методом и уверенностью.</rdfs:comment>
-    <rdfs:subClassOf rdf:nodeID="na8399483c35c4384ba0c09127d3b0290b1"/>
-    <rdfs:subClassOf rdf:nodeID="na8399483c35c4384ba0c09127d3b0290b2"/>
-  </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Report">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:label xml:lang="ru">Сводка · брифинг</rdfs:label>
     <rdfs:comment xml:lang="ru">Ответ агента со ссылками на записи и confidence.</rdfs:comment>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasAggregate">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">имеет агрегат</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Zone"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#cse-bearing-fail">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#CauseCSE"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">Неисправность базовых узлов дробилки</rdfs:label>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#SystemCause">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Системная причина</rdfs:label>
-    <rdfs:comment xml:lang="ru">Организационная первопричина: регламент, персонал, ТМЦ, планирование.</rdfs:comment>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#groupedInto">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">входит в эпизод</rdfs:label>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#direction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="ru">направление влияния</rdfs:label>
     <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
-    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#hasLink"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#plannedFor">
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#reviewsEvent">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">план на агрегат</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#MaintenancePlan"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Machine">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Машина</rdfs:label>
-    <rdfs:comment xml:lang="ru">Единица оборудования внутри агрегата (дробилка, грохот, питатель).</rdfs:comment>
-    <dct:source>ISO 14224: equipment unit</dct:source>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#event-root-zhdt">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">ЦЖДТ · Отсутствие руды (корень)</rdfs:label>
-    <rca:atZone rdf:resource="https://eshigarov.github.io/rca-proto/ontology#zone-zhdt"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#event-11563316">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">Событие 0,53 ч · 23.06.2023</rdfs:label>
-    <rca:hours rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.53</rca:hours>
-    <rca:startedAt rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2023-06-23T11:52:00+00:00</rca:startedAt>
-    <rca:endedAt rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2023-06-23T12:24:00+00:00</rca:endedAt>
-    <rca:atAggregate rdf:resource="https://eshigarov.github.io/rca-proto/ontology#agg-kd2"/>
-    <rca:classifiedAs rdf:resource="https://eshigarov.github.io/rca-proto/ontology#cse-ore-absence"/>
+    <rdfs:label xml:lang="ru">разбирает событие</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#basisFor"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasSourceRecord">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
@@ -309,44 +398,75 @@
     <rdfs:label xml:lang="ru">Площадка КК</rdfs:label>
     <rca:hasZone rdf:resource="https://eshigarov.github.io/rca-proto/ontology#zone-of"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#direction">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">направление влияния</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
-    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Episode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Эпизод</rdfs:label>
+    <rdfs:comment xml:lang="ru">Событие-источник и все его зависимые за день; агрегат расчёта часов ЦД.</rdfs:comment>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#atMachine">
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#confidence">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="ru">уверенность</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasLink">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">на машине</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Machine"/>
+    <rdfs:label xml:lang="ru">содержит связь</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
+    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#groupedInto"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#method">
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Effect">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Эффект</rdfs:label>
+    <rdfs:comment xml:lang="ru">Снятые часы простоя: период до/после, подтверждение.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasSystemCause">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">системная причина</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#SystemCause"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#pid">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">метод вывода</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
+    <rdfs:label xml:lang="ru">идентификатор записи</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeRecord"/>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#spr-personnel">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#SystemCause"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">Ошибка персонала (непреднамеренная)</rdfs:label>
+  <rdf:Description rdf:nodeID="n802753ff762c476b8629c9069c948e54b4">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="https://eshigarov.github.io/rca-proto/ontology#reviewsEvent"/>
+    <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+    <owl:onClass rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#link-ore-11563316">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rca:parentEvent rdf:resource="https://eshigarov.github.io/rca-proto/ontology#event-root-zhdt"/>
-    <rca:dependentEvent rdf:resource="https://eshigarov.github.io/rca-proto/ontology#event-11563316"/>
-    <rca:method>window+scheme</rca:method>
-    <rca:confidence rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.6</rca:confidence>
-    <rca:direction>feed</rca:direction>
-    <rca:groupedInto rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ep-2023-06-23"/>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#recordedAs">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">зафиксировано как</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeRecord"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
+    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#hasSourceRecord"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#agg-kd2">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#cse-bearing-fail">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#CauseCSE"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">Линия дробления КД 2</rdfs:label>
-    <rca:hasMachine rdf:resource="https://eshigarov.github.io/rca-proto/ontology#machine-ch880"/>
+    <rdfs:label xml:lang="ru">Неисправность базовых узлов дробилки</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#dpr-bearing-unit">
+    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DetailedCause"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdfs:label xml:lang="ru">Подшипниковый узел · перепад температуры · дефект подшипника</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#DetailedCause">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Детальная причина</rdfs:label>
+    <rdfs:comment xml:lang="ru">Разбор «узел → признак → дефект» из поля «Детальная причина».</rdfs:comment>
+    <dct:source>ISO 14224: failure mechanism / cause</dct:source>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasEffect">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="ru">имеет эффект</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Action"/>
+    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Effect"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#chainLink">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
@@ -355,39 +475,10 @@
     <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
     <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#linkOfEvent"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#episodeHours">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">часы эпизода</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
-    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasSystemCause">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">системная причина</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#SystemCause"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#generates">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">порождает мероприятие</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Action"/>
-    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#fromReview"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#endedAt">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">конец</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#ep-2024-02-01">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Episode"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">Эпизод 01.02.2024</rdfs:label>
-    <rca:episodeDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2024-02-01T00:00:00+00:00</rca:episodeDate>
-    <rca:episodeHours rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">8.00</rca:episodeHours>
-    <rca:episodeEvents rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</rca:episodeEvents>
-    <rca:rootOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#event-12915592"/>
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#SystemCause">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="ru">Системная причина</rdfs:label>
+    <rdfs:comment xml:lang="ru">Организационная первопричина: регламент, персонал, ТМЦ, планирование.</rdfs:comment>
   </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#atZone">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
@@ -395,117 +486,26 @@
     <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
     <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Zone"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#reviewsEvent">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">разбирает событие</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#RCAReview"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <owl:inverseOf rdf:resource="https://eshigarov.github.io/rca-proto/ontology#basisFor"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#classifiedAs">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">классифицировано как</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#CauseCSE"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#DowntimeRecord">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Запись простоя</rdfs:label>
-    <rdfs:comment xml:lang="ru">Сырая строка выгрузки СПЭП. Не редактируется, хранит pid.</rdfs:comment>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#MaintenancePlan">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">ППР · наряд</rdfs:label>
-    <rdfs:comment xml:lang="ru">Плановое окно работ. Наложение на событие делает причину плановой.</rdfs:comment>
-  </rdf:Description>
-  <rdf:Description rdf:nodeID="na8399483c35c4384ba0c09127d3b0290b4">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
-    <owl:onProperty rdf:resource="https://eshigarov.github.io/rca-proto/ontology#reviewsEvent"/>
-    <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
-    <owl:onClass rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-  </rdf:Description>
   <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hours">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
     <rdfs:label xml:lang="ru">часы простоя</rdfs:label>
     <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#DetailedCause">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Детальная причина</rdfs:label>
-    <rdfs:comment xml:lang="ru">Разбор «узел → признак → дефект» из поля «Детальная причина».</rdfs:comment>
-    <dct:source>ISO 14224: failure mechanism / cause</dct:source>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#MemoryEntry">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Память L4</rdfs:label>
-    <rdfs:comment xml:lang="ru">Подтверждённое человеком знание с provenance. Догадки агента сюда не попадают.</rdfs:comment>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#CauseCSE">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Причина СПЭП</rdfs:label>
-    <rdfs:comment xml:lang="ru">Значение поля «Причина»: справочник 153 записи.</rdfs:comment>
-    <dct:source>ISO 14224: failure mode (адаптировано)</dct:source>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#atAggregate">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">на агрегате</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeEvent"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#mech-base">
-    <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Mechanism"/>
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">Базовое рабочее оборудование</rdfs:label>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#RCAReview">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Разбор RCA</rdfs:label>
-    <rdfs:comment xml:lang="ru">Разбор события: 5 почему, 6М, участники, вывод.</rdfs:comment>
-    <rdfs:subClassOf rdf:nodeID="na8399483c35c4384ba0c09127d3b0290b4"/>
-  </rdf:Description>
-  <rdf:Description rdf:nodeID="na8399483c35c4384ba0c09127d3b0290b1">
+  <rdf:Description rdf:nodeID="n802753ff762c476b8629c9069c948e54b2">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
-    <owl:onProperty rdf:resource="https://eshigarov.github.io/rca-proto/ontology#parentEvent"/>
+    <owl:onProperty rdf:resource="https://eshigarov.github.io/rca-proto/ontology#dependentEvent"/>
     <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Zone">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Зона ответственности</rdfs:label>
-    <rdfs:comment xml:lang="ru">Внешняя или внутренняя зона: ЦЖДТ, РУ, ОФ, ККД, тракты, СД, МД.</rdfs:comment>
-    <dct:source>ISA-95: Area / Work Center</dct:source>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#hasMachine">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:label xml:lang="ru">имеет машину</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Aggregate"/>
-    <rdfs:range rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Machine"/>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Effect">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Эффект</rdfs:label>
-    <rdfs:comment xml:lang="ru">Снятые часы простоя: период до/после, подтверждение.</rdfs:comment>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Action">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Мероприятие</rdfs:label>
-    <rdfs:comment xml:lang="ru">План/факт работ по выводу разбора, ответственный, эффект.</rdfs:comment>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#Aggregate">
-    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:label xml:lang="ru">Агрегат</rdfs:label>
-    <rdfs:comment xml:lang="ru">Технологический агрегат: линия дробления, КД, СМ, конвейер, мельница, ВПВД.</rdfs:comment>
-    <dct:source>ISA-95: Work Unit</dct:source>
-  </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#pid">
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#method">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
-    <rdfs:label xml:lang="ru">идентификатор записи</rdfs:label>
-    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#DowntimeRecord"/>
+    <rdfs:label xml:lang="ru">метод вывода</rdfs:label>
+    <rdfs:domain rdf:resource="https://eshigarov.github.io/rca-proto/ontology#ChainLink"/>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
   </rdf:Description>
-  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#zone-zhdt">
+  <rdf:Description rdf:about="https://eshigarov.github.io/rca-proto/ontology#zone-of">
     <rdf:type rdf:resource="https://eshigarov.github.io/rca-proto/ontology#Zone"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
-    <rdfs:label xml:lang="ru">ЦЖДТ</rdfs:label>
+    <rdfs:label xml:lang="ru">ОФ</rdfs:label>
   </rdf:Description>
 </rdf:RDF>
